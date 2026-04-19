@@ -1,0 +1,3353 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>主数据管理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        /* 侧边栏样式 */
+        .sidebar {
+            width: 250px;
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s ease;
+        }
+        
+        .sidebar-header {
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid #34495e;
+        }
+        
+        .sidebar-header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+        
+        .sidebar-header p {
+            font-size: 0.8rem;
+            color: #95a5a6;
+            margin-top: 5px;
+        }
+        
+        .sidebar-nav {
+            flex: 1;
+            padding: 20px 0;
+        }
+        
+        .nav-item {
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            display: flex;
+            align-items: center;
+        }
+        
+        .nav-item:hover {
+            background-color: #34495e;
+        }
+        
+        .nav-item.active {
+            background-color: #3498db;
+            border-left: 4px solid #2980b9;
+        }
+        
+        .nav-item i {
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+        
+        /* 主内容区域样式 */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .topbar {
+            background-color: #fff;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            z-index: 10;
+        }
+        
+        .topbar-left {
+            display: flex;
+            align-items: center;
+        }
+        
+        .page-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .topbar-right {
+            display: flex;
+            align-items: center;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #3498db;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        
+        .user-details {
+            text-align: right;
+        }
+        
+        .user-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        .user-role {
+            font-size: 0.8rem;
+            color: #7f8c8d;
+        }
+        
+        /* 内容区域样式 */
+        .content-area {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+        
+        .section {
+            display: none;
+        }
+        
+        .section.active {
+            display: block;
+        }
+        
+        /* 卡片样式 */
+        .card {
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.05);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        /* 按钮样式 */
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .btn-primary {
+            background-color: #3498db;
+            color: #fff;
+        }
+        
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+        
+        .btn-success {
+            background-color: #27ae60;
+            color: #fff;
+        }
+        
+        .btn-success:hover {
+            background-color: #229954;
+        }
+        
+        .btn-danger {
+            background-color: #e74c3c;
+            color: #fff;
+        }
+        
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+        
+        .btn-warning {
+            background-color: #f39c12;
+            color: #fff;
+        }
+        
+        .btn-warning:hover {
+            background-color: #d68910;
+        }
+        
+        .btn-secondary {
+            background-color: #95a5a6;
+            color: #fff;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #7f8c8d;
+        }
+        
+        /* 表格样式 */
+        .table-container {
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        tr:hover {
+            background-color: #f5f7fa;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+        }
+        
+        /* 状态标签 */
+        .status {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        
+        .status-active {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .status-inactive {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        
+        .status-pending {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        
+        .status-running {
+            background-color: #cce5ff;
+            color: #004085;
+        }
+        
+        /* 表单样式 */
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #2c3e50;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+        }
+        
+        select.form-control {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            padding-right: 30px;
+        }
+        
+        textarea.form-control {
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        /* 模态框样式 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background-color: #fff;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90%;
+            overflow-y: auto;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            animation: modalFadeIn 0.3s ease;
+        }
+        
+        @keyframes modalFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .modal-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #7f8c8d;
+            transition: color 0.3s ease;
+        }
+        
+        .modal-close:hover {
+            color: #e74c3c;
+        }
+        
+        .modal-body {
+            padding: 20px;
+        }
+        
+        .modal-footer {
+            padding: 15px 20px;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+        
+        /* 统计卡片样式 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background-color: #fff;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.05);
+            display: flex;
+            align-items: center;
+            transition: transform 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-size: 1.5rem;
+            color: #fff;
+        }
+        
+        .stat-icon.blue {
+            background-color: #3498db;
+        }
+        
+        .stat-icon.green {
+            background-color: #27ae60;
+        }
+        
+        .stat-icon.orange {
+            background-color: #f39c12;
+        }
+        
+        .stat-icon.red {
+            background-color: #e74c3c;
+        }
+        
+        .stat-info h3 {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+            margin-bottom: 5px;
+        }
+        
+        .stat-info p {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        /* 搜索和筛选区域 */
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .search-box {
+            display: flex;
+            align-items: center;
+            position: relative;
+            flex: 1;
+            min-width: 250px;
+        }
+        
+        .search-box input {
+            width: 100%;
+            padding: 8px 12px 8px 35px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+        
+        .search-box input:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+        }
+        
+        .search-icon {
+            position: absolute;
+            left: 10px;
+            color: #95a5a6;
+        }
+        
+        /* 标签样式 */
+        .tag {
+            display: inline-block;
+            padding: 4px 8px;
+            background-color: #e8f4fd;
+            color: #2980b9;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            margin-right: 5px;
+            margin-bottom: 5px;
+        }
+        
+        /* 进度条样式 */
+        .progress-bar {
+            height: 8px;
+            background-color: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background-color: #3498db;
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+        
+        /* 空状态样式 */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #7f8c8d;
+        }
+        
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: #bdc3c7;
+        }
+        
+        .empty-state p {
+            margin-bottom: 15px;
+        }
+        
+        /* 字段管理样式 */
+        .field-item {
+            background-color: #f8f9fa;
+            border-radius: 4px;
+            padding: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .field-info {
+            flex: 1;
+        }
+        
+        .field-name {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .field-type {
+            font-size: 0.8rem;
+            color: #7f8c8d;
+            margin-left: 10px;
+        }
+        
+        /* 时间线样式 */
+        .timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+        
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 8px;
+            top: 5px;
+            bottom: 5px;
+            width: 2px;
+            background-color: #e9ecef;
+        }
+        
+        .timeline-item {
+            position: relative;
+            margin-bottom: 20px;
+        }
+        
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -26px;
+            top: 5px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: #3498db;
+            border: 2px solid #fff;
+            box-shadow: 0 0 0 2px #e9ecef;
+        }
+        
+        .timeline-date {
+            font-size: 0.8rem;
+            color: #7f8c8d;
+            margin-bottom: 5px;
+        }
+        
+        .timeline-content {
+            background-color: #f8f9fa;
+            padding: 10px 15px;
+            border-radius: 4px;
+        }
+        
+        .timeline-action {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+        
+        .timeline-user {
+            font-size: 0.8rem;
+            color: #7f8c8d;
+        }
+        
+        /* 权限矩阵样式 */
+        .permission-matrix {
+            overflow-x: auto;
+        }
+        
+        .permission-matrix table {
+            min-width: 600px;
+        }
+        
+        .permission-matrix th,
+        .permission-matrix td {
+            text-align: center;
+        }
+        
+        .permission-checkbox {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                flex-direction: row;
+                overflow-x: auto;
+            }
+            
+            .sidebar-header {
+                display: none;
+            }
+            
+            .sidebar-nav {
+                display: flex;
+                padding: 0;
+            }
+            
+            .nav-item {
+                white-space: nowrap;
+            }
+            
+            .topbar {
+                padding: 10px 15px;
+            }
+            
+            .content-area {
+                padding: 15px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .filter-bar {
+                flex-direction: column;
+            }
+            
+            .search-box {
+                min-width: 100%;
+            }
+        }
+        
+        /* 图标样式 */
+        .icon {
+            display: inline-block;
+            width: 1em;
+            height: 1em;
+            background-size: contain;
+            background-repeat: no-repeat;
+            vertical-align: middle;
+        }
+        
+        /* 简单的图标替代方案 */
+        .icon-dashboard::before { content: "📊"; }
+        .icon-model::before { content: "📋"; }
+        .icon-integration::before { content: "🔄"; }
+        .icon-lifecycle::before { content: "⏱️"; }
+        .icon-permission::before { content: "🔐"; }
+        .icon-plus::before { content: "➕"; }
+        .icon-edit::before { content: "✏️"; }
+        .icon-delete::before { content: "🗑️"; }
+        .icon-search::before { content: "🔍"; }
+        .icon-refresh::before { content: "🔃"; }
+        .icon-sync::before { content: "🔄"; }
+        .icon-stop::before { content: "⏹️"; }
+        .icon-view::before { content: "👁️"; }
+        .icon-close::before { content: "✕"; }
+        .icon-save::before { content: "💾"; }
+        .icon-cancel::before { content: "❌"; }
+        .icon-user::before { content: "👤"; }
+        .icon-role::before { content: "👥"; }
+        .icon-settings::before { content: "⚙️"; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 侧边栏 -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h1>MDM系统</h1>
+                <p>主数据管理平台</p>
+            </div>
+            <div class="sidebar-nav">
+                <div class="nav-item active" data-section="dashboard">
+                    <i class="icon icon-dashboard"></i>
+                    <span>仪表盘</span>
+                </div>
+                <div class="nav-item" data-section="model-management">
+                    <i class="icon icon-model"></i>
+                    <span>数据模型管理</span>
+                </div>
+                <div class="nav-item" data-section="integration">
+                    <i class="icon icon-integration"></i>
+                    <span>数据集成与同步</span>
+                </div>
+                <div class="nav-item" data-section="lifecycle">
+                    <i class="icon icon-lifecycle"></i>
+                    <span>数据生命周期管理</span>
+                </div>
+                <div class="nav-item" data-section="user-permission">
+                    <i class="icon icon-permission"></i>
+                    <span>用户权限管理</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 主内容区域 -->
+        <div class="main-content">
+            <div class="topbar">
+                <div class="topbar-left">
+                    <h2 class="page-title" id="page-title">仪表盘</h2>
+                </div>
+                <div class="topbar-right">
+                    <div class="user-info">
+                        <div class="user-avatar">A</div>
+                        <div class="user-details">
+                            <div class="user-name">管理员</div>
+                            <div class="user-role">系统管理员</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="content-area">
+                <!-- 仪表盘部分 -->
+                <div class="section active" id="section-dashboard">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon blue">
+                                <i class="icon icon-model"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>数据模型总数</h3>
+                                <p id="stat-models">8</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon green">
+                                <i class="icon icon-integration"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>同步任务数</h3>
+                                <p id="stat-sync-tasks">12</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon orange">
+                                <i class="icon icon-lifecycle"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>待审批数据</h3>
+                                <p id="stat-pending">24</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon red">
+                                <i class="icon icon-user"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>系统用户数</h3>
+                                <p id="stat-users">36</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">最近同步任务</h3>
+                            <button class="btn btn-primary btn-sm">
+                                <i class="icon icon-view"></i> 查看全部
+                            </button>
+                        </div>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>任务名称</th>
+                                        <th>数据源</th>
+                                        <th>目标模型</th>
+                                        <th>状态</th>
+                                        <th>执行时间</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recent-sync-table">
+                                    <!-- 动态填充 -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">数据生命周期概览</h3>
+                        </div>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>数据模型</th>
+                                        <th>草稿状态</th>
+                                        <th>审批中</th>
+                                        <th>已发布</th>
+                                        <th>已归档</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="lifecycle-overview-table">
+                                    <!-- 动态填充 -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 数据模型管理部分 -->
+                <div class="section" id="section-model-management">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">数据模型列表</h3>
+                            <button class="btn btn-primary" id="btn-add-model">
+                                <i class="icon icon-plus"></i> 新建模型
+                            </button>
+                        </div>
+                        
+                        <div class="filter-bar">
+                            <div class="search-box">
+                                <i class="search-icon icon icon-search"></i>
+                                <input type="text" id="model-search" placeholder="搜索模型名称...">
+                            </div>
+                            <select class="form-control" id="model-status-filter" style="width: 150px;">
+                                <option value="">全部状态</option>
+                                <option value="active">启用</option>
+                                <option value="inactive">停用</option>
+                            </select>
+                        </div>
+                        
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>模型名称</th>
+                                        <th>描述</th>
+                                        <th>字段数量</th>
+                                        <th>状态</th>
+                                        <th>创建时间</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="models-table">
+                                    <!-- 动态填充 -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 数据集成与同步部分 -->
+                <div class="section" id="section-integration">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">同步任务管理</h3>
+                            <button class="btn btn-primary" id="btn-add-sync-task">
+                                <i class="icon icon-plus"></i> 新建同步任务
+                            </button>
+                        </div>
+                        
+                        <div class="filter-bar">
+                            <div class="search-box">
+                                <i class="search-icon icon icon-search"></i>
+                                <input type="text" id="sync-task-search" placeholder="搜索任务名称...">
+                            </div>
+                            <select class="form-control" id="sync-status-filter" style="width: 150px;">
+                                <option value="">全部状态</option>
+                                <option value="running">运行中</option>
+                                <option value="pending">等待中</option>
+                                <option value="stopped">已停止</option>
+                            </select>
+                        </div>
+                        
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>任务名称</th>
+                                        <th>数据源</th>
+                                        <th>目标模型</th>
+                                        <th>同步频率</th>
+                                        <th>状态</th>
+                                        <th>上次执行</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="sync-tasks-table">
+                                    <!-- 动态填充 -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">数据源管理</h3>
+                            <button class="btn btn-primary" id="btn-add-data-source">
+                                <i class="icon icon-plus"></i> 新建数据源
+                            </button>
+                        </div>
+                        
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>数据源名称</th>
+                                        <th>类型</th>
+                                        <th>连接信息</th>
+                                        <th>状态</th>
+                                        <th>创建时间</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="data-sources-table">
+                                    <!-- 动态填充 -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 数据生命周期管理部分 -->
+                <div class="section" id="section-lifecycle">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">数据生命周期管理</h3>
+                        </div>
+                        
+                        <div class="filter-bar">
+                            <div class="search-box">
+                                <i class="search-icon icon icon-search"></i>
+                                <input type="text" id="lifecycle-search" placeholder="搜索数据记录...">
+                            </div>
+                            <select class="form-control" id="lifecycle-status-filter" style="width: 150px;">
+                                <option value="">全部状态</option>
+                                <option value="draft">草稿</option>
+                                <option value="pending">审批中</option>
+                                <option value="published">已发布</option>
+                                <option value="archived">已归档</option>
+                            </select>
+                            <select class="form-control" id="lifecycle-model-filter" style="width: 200px;">
+                                <option value="">全部模型</option>
+                            </select>
+                        </div>
+                        
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>数据ID</th>
+                                        <th>数据模型</th>
+                                        <th>主要内容</th>
+                                        <th>当前状态</th>
+                                        <th>创建时间</th>
+                                        <th>更新时间</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="lifecycle-table">
+                                    <!-- 动态填充 -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 用户权限管理部分 -->
+                <div class="section" id="section-user-permission">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">用户管理</h3>
+                            <button class="btn btn-primary" id="btn-add-user">
+                                <i class="icon icon-plus"></i> 新建用户
+                            </button>
+                        </div>
+                        
+                        <div class="filter-bar">
+                            <div class="search-box">
+                                <i class="search-icon icon icon-search"></i>
+                                <input type="text" id="user-search" placeholder="搜索用户名或邮箱...">
+                            </div>
+                            <select class="form-control" id="user-role-filter" style="width: 150px;">
+                                <option value="">全部角色</option>
+                            </select>
+                            <select class="form-control" id="user-status-filter" style="width: 150px;">
+                                <option value="">全部状态</option>
+                                <option value="active">启用</option>
+                                <option value="inactive">停用</option>
+                            </select>
+                        </div>
+                        
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>用户名</th>
+                                        <th>姓名</th>
+                                        <th>邮箱</th>
+                                        <th>角色</th>
+                                        <th>状态</th>
+                                        <th>创建时间</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="users-table">
+                                    <!-- 动态填充 -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">角色管理</h3>
+                            <button class="btn btn-primary" id="btn-add-role">
+                                <i class="icon icon-plus"></i> 新建角色
+                            </button>
+                        </div>
+                        
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>角色名称</th>
+                                        <th>描述</th>
+                                        <th>用户数量</th>
+                                        <th>创建时间</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="roles-table">
+                                    <!-- 动态填充 -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">权限矩阵</h3>
+                        </div>
+                        <div class="permission-matrix">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>功能模块</th>
+                                        <th>查看</th>
+                                        <th>创建</th>
+                                        <th>编辑</th>
+                                        <th>删除</th>
+                                        <th>审批</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="permission-matrix-table">
+                                    <!-- 动态填充 -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 模态框：新建/编辑数据模型 -->
+    <div class="modal" id="model-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="model-modal-title">新建数据模型</h3>
+                <button class="modal-close" id="close-model-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="model-form">
+                    <input type="hidden" id="model-id">
+                    <div class="form-group">
+                        <label class="form-label" for="model-name">模型名称 *</label>
+                        <input type="text" class="form-control" id="model-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="model-description">模型描述</label>
+                        <textarea class="form-control" id="model-description" rows="3"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="model-status">状态</label>
+                        <select class="form-control" id="model-status">
+                            <option value="active">启用</option>
+                            <option value="inactive">停用</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">字段管理</label>
+                        <div id="fields-container">
+                            <!-- 动态添加字段 -->
+                        </div>
+                        <button type="button" class="btn btn-secondary mt-2" id="btn-add-field">
+                            <i class="icon icon-plus"></i> 添加字段
+                        </button>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="cancel-model-btn">取消</button>
+                <button type="button" class="btn btn-primary" id="save-model-btn">保存</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 模态框：新建/编辑同步任务 -->
+    <div class="modal" id="sync-task-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="sync-task-modal-title">新建同步任务</h3>
+                <button class="modal-close" id="close-sync-task-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="sync-task-form">
+                    <input type="hidden" id="sync-task-id">
+                    <div class="form-group">
+                        <label class="form-label" for="sync-task-name">任务名称 *</label>
+                        <input type="text" class="form-control" id="sync-task-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="sync-data-source">数据源 *</label>
+                        <select class="form-control" id="sync-data-source" required>
+                            <!-- 动态填充 -->
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="sync-target-model">目标模型 *</label>
+                        <select class="form-control" id="sync-target-model" required>
+                            <!-- 动态填充 -->
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="sync-frequency">同步频率 *</label>
+                        <select class="form-control" id="sync-frequency" required>
+                            <option value="manual">手动</option>
+                            <option value="hourly">每小时</option>
+                            <option value="daily">每天</option>
+                            <option value="weekly">每周</option>
+                            <option value="monthly">每月</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="sync-description">任务描述</label>
+                        <textarea class="form-control" id="sync-description" rows="3"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="cancel-sync-task-btn">取消</button>
+                <button type="button" class="btn btn-primary" id="save-sync-task-btn">保存</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 模态框：新建/编辑数据源 -->
+    <div class="modal" id="data-source-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="data-source-modal-title">新建数据源</h3>
+                <button class="modal-close" id="close-data-source-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="data-source-form">
+                    <input type="hidden" id="data-source-id">
+                    <div class="form-group">
+                        <label class="form-label" for="data-source-name">数据源名称 *</label>
+                        <input type="text" class="form-control" id="data-source-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="data-source-type">数据源类型 *</label>
+                        <select class="form-control" id="data-source-type" required>
+                            <option value="mysql">MySQL</option>
+                            <option value="postgresql">PostgreSQL</option>
+                            <option value="oracle">Oracle</option>
+                            <option value="sqlserver">SQL Server</option>
+                            <option value="mongodb">MongoDB</option>
+                            <option value="api">REST API</option>
+                            <option value="csv">CSV文件</option>
+                            <option value="excel">Excel文件</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="data-source-connection">连接信息 *</label>
+                        <textarea class="form-control" id="data-source-connection" rows="3" placeholder="例如：host: localhost, port: 3306, database: mdm_db" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="data-source-status">状态</label>
+                        <select class="form-control" id="data-source-status">
+                            <option value="active">启用</option>
+                            <option value="inactive">停用</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="cancel-data-source-btn">取消</button>
+                <button type="button" class="btn btn-primary" id="save-data-source-btn">保存</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 模态框：数据生命周期详情 -->
+    <div class="modal" id="lifecycle-detail-modal">
+        <div class="modal-content" style="max-width: 800px;">
+            <div class="modal-header">
+                <h3 class="modal-title">数据生命周期详情</h3>
+                <button class="modal-close" id="close-lifecycle-detail-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="card" style="margin-bottom: 20px;">
+                    <div class="card-header">
+                        <h3 class="card-title">基本信息</h3>
+                    </div>
+                    <div id="lifecycle-basic-info">
+                        <!-- 动态填充 -->
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">生命周期历史</h3>
+                    </div>
+                    <div class="timeline" id="lifecycle-timeline">
+                        <!-- 动态填充 -->
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="close-lifecycle-detail-btn">关闭</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 模态框：新建/编辑用户 -->
+    <div class="modal" id="user-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="user-modal-title">新建用户</h3>
+                <button class="modal-close" id="close-user-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="user-form">
+                    <input type="hidden" id="user-id">
+                    <div class="form-group">
+                        <label class="form-label" for="user-username">用户名 *</label>
+                        <input type="text" class="form-control" id="user-username" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="user-name">姓名 *</label>
+                        <input type="text" class="form-control" id="user-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="user-email">邮箱 *</label>
+                        <input type="email" class="form-control" id="user-email" required>
+                    </div>
+                    <div class="form-group" id="user-password-group">
+                        <label class="form-label" for="user-password">密码 *</label>
+                        <input type="password" class="form-control" id="user-password">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="user-role">角色 *</label>
+                        <select class="form-control" id="user-role" required>
+                            <!-- 动态填充 -->
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="user-status">状态</label>
+                        <select class="form-control" id="user-status">
+                            <option value="active">启用</option>
+                            <option value="inactive">停用</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="cancel-user-btn">取消</button>
+                <button type="button" class="btn btn-primary" id="save-user-btn">保存</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 模态框：新建/编辑角色 -->
+    <div class="modal" id="role-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="role-modal-title">新建角色</h3>
+                <button class="modal-close" id="close-role-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="role-form">
+                    <input type="hidden" id="role-id">
+                    <div class="form-group">
+                        <label class="form-label" for="role-name">角色名称 *</label>
+                        <input type="text" class="form-control" id="role-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="role-description">角色描述</label>
+                        <textarea class="form-control" id="role-description" rows="3"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">权限设置</label>
+                        <div id="role-permissions-container">
+                            <!-- 动态填充权限设置 -->
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="cancel-role-btn">取消</button>
+                <button type="button" class="btn btn-primary" id="save-role-btn">保存</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 全局数据存储
+        const appData = {
+            // 数据模型
+            models: [
+                {
+                    id: 1,
+                    name: '客户主数据',
+                    description: '企业客户基本信息管理',
+                    fields: [
+                        { name: '客户ID', type: '字符串', required: true },
+                        { name: '客户名称', type: '字符串', required: true },
+                        { name: '联系人', type: '字符串', required: false },
+                        { name: '联系电话', type: '字符串', required: false },
+                        { name: '地址', type: '字符串', required: false }
+                    ],
+                    status: 'active',
+                    createdAt: '2023-06-15 09:30:00'
+                },
+                {
+                    id: 2,
+                    name: '产品主数据',
+                    description: '企业产品信息管理',
+                    fields: [
+                        { name: '产品ID', type: '字符串', required: true },
+                        { name: '产品名称', type: '字符串', required: true },
+                        { name: '规格型号', type: '字符串', required: false },
+                        { name: '单位', type: '字符串', required: false },
+                        { name: '单价', type: '数值', required: true }
+                    ],
+                    status: 'active',
+                    createdAt: '2023-06-18 14:20:00'
+                },
+                {
+                    id: 3,
+                    name: '供应商主数据',
+                    description: '企业供应商信息管理',
+                    fields: [
+                        { name: '供应商ID', type: '字符串', required: true },
+                        { name: '供应商名称', type: '字符串', required: true },
+                        { name: '联系人', type: '字符串', required: false },
+                        { name: '联系电话', type: '字符串', required: false },
+                        { name: '地址', type: '字符串', required: false }
+                    ],
+                    status: 'active',
+                    createdAt: '2023-06-20 10:15:00'
+                },
+                {
+                    id: 4,
+                    name: '员工主数据',
+                    description: '企业员工信息管理',
+                    fields: [
+                        { name: '员工ID', type: '字符串', required: true },
+                        { name: '姓名', type: '字符串', required: true },
+                        { name: '部门', type: '字符串', required: true },
+                        { name: '职位', type: '字符串', required: false },
+                        { name: '入职日期', type: '日期', required: true }
+                    ],
+                    status: 'active',
+                    createdAt: '2023-06-22 16:45:00'
+                },
+                {
+                    id: 5,
+                    name: '组织架构',
+                    description: '企业组织架构管理',
+                    fields: [
+                        { name: '组织ID', type: '字符串', required: true },
+                        { name: '组织名称', type: '字符串', required: true },
+                        { name: '上级组织', type: '字符串', required: false },
+                        { name: '负责人', type: '字符串', required: false },
+                        { name: '描述', type: '文本', required: false }
+                    ],
+                    status: 'inactive',
+                    createdAt: '2023-06-25 11:30:00'
+                }
+            ],
+            
+            // 数据源
+            dataSources: [
+                {
+                    id: 1,
+                    name: 'ERP系统数据库',
+                    type: 'mysql',
+                    connection: 'host: 192.168.1.100, port: 3306, database: erp_db',
+                    status: 'active',
+                    createdAt: '2023-06-10 08:00:00'
+                },
+                {
+                    id: 2,
+                    name: 'CRM系统API',
+                    type: 'api',
+                    connection: 'url: https://api.crm.example.com, token: ******',
+                    status: 'active',
+                    createdAt: '2023-06-12 14:30:00'
+                },
+                {
+                    id: 3,
+                    name: 'HR系统数据库',
+                    type: 'oracle',
+                    connection: 'host: 192.168.1.101, port: 1521, service: hr_db',
+                    status: 'active',
+                    createdAt: '2023-06-15 09:45:00'
+                },
+                {
+                    id: 4,
+                    name: '产品数据Excel',
+                    type: 'excel',
+                    connection: 'path: /data/products.xlsx, sheet: Sheet1',
+                    status: 'inactive',
+                    createdAt: '2023-06-18 11:20:00'
+                }
+            ],
+            
+            // 同步任务
+            syncTasks: [
+                {
+                    id: 1,
+                    name: 'ERP客户数据同步',
+                    dataSourceId: 1,
+                    targetModelId: 1,
+                    frequency: 'daily',
+                    description: '每天从ERP系统同步客户主数据',
+                    status: 'running',
+                    lastExecuted: '2023-07-01 02:00:00',
+                    createdAt: '2023-06-16 10:00:00'
+                },
+                {
+                    id: 2,
+                    name: 'CRM客户数据同步',
+                    dataSourceId: 2,
+                    targetModelId: 1,
+                    frequency: 'hourly',
+                    description: '每小时从CRM系统同步客户主数据',
+                    status: 'running',
+                    lastExecuted: '2023-07-01 08:00:00',
+                    createdAt: '2023-06-18 15:30:00'
+                },
+                {
+                    id: 3,
+                    name: 'HR员工数据同步',
+                    dataSourceId: 3,
+                    targetModelId: 4,
+                    frequency: 'daily',
+                    description: '每天从HR系统同步员工主数据',
+                    status: 'pending',
+                    lastExecuted: '2023-06-30 02:00:00',
+                    createdAt: '2023-06-20 09:15:00'
+                },
+                {
+                    id: 4,
+                    name: '产品数据手动同步',
+                    dataSourceId: 4,
+                    targetModelId: 2,
+                    frequency: 'manual',
+                    description: '手动从Excel文件同步产品主数据',
+                    status: 'stopped',
+                    lastExecuted: '2023-06-25 14:00:00',
+                    createdAt: '2023-06-22 16:45:00'
+                }
+            ],
+            
+            // 数据生命周期记录
+            lifecycleRecords: [
+                {
+                    id: 1,
+                    modelId: 1,
+                    content: '客户ID: C001, 客户名称: 北京科技有限公司, 联系人: 张三',
+                    status: 'published',
+                    history: [
+                        { action: '创建草稿', user: '李四', date: '2023-06-20 09:30:00' },
+                        { action: '提交审批', user: '李四', date: '2023-06-20 10:15:00' },
+                        { action: '审批通过', user: '王五', date: '2023-06-20 14:00:00' },
+                        { action: '发布数据', user: '王五', date: '2023-06-20 14:05:00' }
+                    ],
+                    createdAt: '2023-06-20 09:30:00',
+                    updatedAt: '2023-06-20 14:05:00'
+                },
+                {
+                    id: 2,
+                    modelId: 1,
+                    content: '客户ID: C002, 客户名称: 上海贸易有限公司, 联系人: 赵六',
+                    status: 'pending',
+                    history: [
+                        { action: '创建草稿', user: '李四', date: '2023-06-25 11:20:00' },
+                        { action: '提交审批', user: '李四', date: '2023-06-25 11:30:00' }
+                    ],
+                    createdAt: '2023-06-25 11:20:00',
+                    updatedAt: '2023-06-25 11:30:00'
+                },
+                {
+                    id: 3,
+                    modelId: 2,
+                    content: '产品ID: P001, 产品名称: 智能手表, 规格型号: SW-001, 单价: 1999',
+                    status: 'published',
+                    history: [
+                        { action: '创建草稿', user: '钱七', date: '2023-06-18 14:30:00' },
+                        { action: '提交审批', user: '钱七', date: '2023-06-18 15:00:00' },
+                        { action: '审批通过', user: '王五', date: '2023-06-19 09:00:00' },
+                        { action: '发布数据', user: '王五', date: '2023-06-19 09:05:00' }
+                    ],
+                    createdAt: '2023-06-18 14:30:00',
+                    updatedAt: '2023-06-19 09:05:00'
+                },
+                {
+                    id: 4,
+                    modelId: 4,
+                    content: '员工ID: E001, 姓名: 张三, 部门: 研发部, 职位: 高级工程师, 入职日期: 2020-05-15',
+                    status: 'archived',
+                    history: [
+                        { action: '创建草稿', user: 'HR管理员', date: '2020-05-10 09:00:00' },
+                        { action: '提交审批', user: 'HR管理员', date: '2020-05-10 09:30:00' },
+                        { action: '审批通过', user: '王五', date: '2020-05-11 14:00:00' },
+                        { action: '发布数据', user: '王五', date: '2020-05-11 14:05:00' },
+                        { action: '归档数据', user: 'HR管理员', date: '2023-06-01 10:00:00' }
+                    ],
+                    createdAt: '2020-05-10 09:00:00',
+                    updatedAt: '2023-06-01 10:00:00'
+                },
+                {
+                    id: 5,
+                    modelId: 3,
+                    content: '供应商ID: S001, 供应商名称: 深圳电子有限公司, 联系人: 刘八',
+                    status: 'draft',
+                    history: [
+                        { action: '创建草稿', user: '采购管理员', date: '2023-07-01 08:30:00' }
+                    ],
+                    createdAt: '2023-07-01 08:30:00',
+                    updatedAt: '2023-07-01 08:30:00'
+                }
+            ],
+            
+            // 角色
+            roles: [
+                {
+                    id: 1,
+                    name: '系统管理员',
+                    description: '拥有系统所有权限',
+                    permissions: {
+                        '数据模型管理': { view: true, create: true, edit: true, delete: true, approve: true },
+                        '数据集成与同步': { view: true, create: true, edit: true, delete: true, approve: true },
+                        '数据生命周期管理': { view: true, create: true, edit: true, delete: true, approve: true },
+                        '用户权限管理': { view: true, create: true, edit: true, delete: true, approve: true }
+                    },
+                    userCount: 2,
+                    createdAt: '2023-06-01 00:00:00'
+                },
+                {
+                    id: 2,
+                    name: '数据管理员',
+                    description: '负责数据模型和数据生命周期管理',
+                    permissions: {
+                        '数据模型管理': { view: true, create: true, edit: true, delete: false, approve: false },
+                        '数据集成与同步': { view: true, create: false, edit: false, delete: false, approve: false },
+                        '数据生命周期管理': { view: true, create: true, edit: true, delete: false, approve: true },
+                        '用户权限管理': { view: false, create: false, edit: false, delete: false, approve: false }
+                    },
+                    userCount: 5,
+                    createdAt: '2023-06-05 10:00:00'
+                },
+                {
+                    id: 3,
+                    name: '数据审批员',
+                    description: '负责数据审批工作',
+                    permissions: {
+                        '数据模型管理': { view: true, create: false, edit: false, delete: false, approve: false },
+                        '数据集成与同步': { view: true, create: false, edit: false, delete: false, approve: false },
+                        '数据生命周期管理': { view: true, create: false, edit: false, delete: false, approve: true },
+                        '用户权限管理': { view: false, create: false, edit: false, delete: false, approve: false }
+                    },
+                    userCount: 3,
+                    createdAt: '2023-06-10 14:30:00'
+                },
+                {
+                    id: 4,
+                    name: '普通用户',
+                    description: '只能查看数据',
+                    permissions: {
+                        '数据模型管理': { view: true, create: false, edit: false, delete: false, approve: false },
+                        '数据集成与同步': { view: true, create: false, edit: false, delete: false, approve: false },
+                        '数据生命周期管理': { view: true, create: false, edit: false, delete: false, approve: false },
+                        '用户权限管理': { view: false, create: false, edit: false, delete: false, approve: false }
+                    },
+                    userCount: 26,
+                    createdAt: '2023-06-15 09:00:00'
+                }
+            ],
+            
+            // 用户
+            users: [
+                {
+                    id: 1,
+                    username: 'admin',
+                    name: '系统管理员',
+                    email: 'admin@example.com',
+                    password: 'admin123',
+                    roleId: 1,
+                    status: 'active',
+                    createdAt: '2023-06-01 00:00:00'
+                },
+                {
+                    id: 2,
+                    username: 'zhangsan',
+                    name: '张三',
+                    email: 'zhangsan@example.com',
+                    password: '123456',
+                    roleId: 2,
+                    status: 'active',
+                    createdAt: '2023-06-10 10:00:00'
+                },
+                {
+                    id: 3,
+                    username: 'lisi',
+                    name: '李四',
+                    email: 'lisi@example.com',
+                    password: '123456',
+                    roleId: 2,
+                    status: 'active',
+                    createdAt: '2023-06-12 14:30:00'
+                },
+                {
+                    id: 4,
+                    username: 'wangwu',
+                    name: '王五',
+                    email: 'wangwu@example.com',
+                    password: '123456',
+                    roleId: 3,
+                    status: 'active',
+                    createdAt: '2023-06-15 09:00:00'
+                },
+                {
+                    id: 5,
+                    username: 'zhaoliu',
+                    name: '赵六',
+                    email: 'zhaoliu@example.com',
+                    password: '123456',
+                    roleId: 4,
+                    status: 'active',
+                    createdAt: '2023-06-18 11:20:00'
+                },
+                {
+                    id: 6,
+                    username: 'qianqi',
+                    name: '钱七',
+                    email: 'qianqi@example.com',
+                    password: '123456',
+                    roleId: 4,
+                    status: 'inactive',
+                    createdAt: '2023-06-20 15:45:00'
+                }
+            ],
+            
+            // 功能模块列表
+            modules: [
+                '数据模型管理',
+                '数据集成与同步',
+                '数据生命周期管理',
+                '用户权限管理'
+            ]
+        };
+        
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+        });
+        
+        // 初始化应用
+        function initializeApp() {
+            // 初始化导航
+            initNavigation();
+            
+            // 初始化统计数据
+            updateStats();
+            
+            // 初始化数据模型管理
+            initModelManagement();
+            
+            // 初始化数据集成与同步
+            initIntegration();
+            
+            // 初始化数据生命周期管理
+            initLifecycle();
+            
+            // 初始化用户权限管理
+            initUserPermission();
+            
+            // 初始化模态框
+            initModals();
+        }
+        
+        // 初始化导航
+        function initNavigation() {
+            const navItems = document.querySelectorAll('.nav-item');
+            const sections = document.querySelectorAll('.section');
+            const pageTitle = document.getElementById('page-title');
+            
+            navItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    // 移除所有活动状态
+                    navItems.forEach(navItem => navItem.classList.remove('active'));
+                    sections.forEach(section => section.classList.remove('active'));
+                    
+                    // 添加当前活动状态
+                    this.classList.add('active');
+                    const sectionId = 'section-' + this.getAttribute('data-section');
+                    const targetSection = document.getElementById(sectionId);
+                    if (targetSection) {
+                        targetSection.classList.add('active');
+                    }
+                    
+                    // 更新页面标题
+                    pageTitle.textContent = this.querySelector('span').textContent;
+                });
+            });
+        }
+        
+        // 更新统计数据
+        function updateStats() {
+            document.getElementById('stat-models').textContent = appData.models.length;
+            document.getElementById('stat-sync-tasks').textContent = appData.syncTasks.length;
+            document.getElementById('stat-pending').textContent = appData.lifecycleRecords.filter(r => r.status === 'pending').length;
+            document.getElementById('stat-users').textContent = appData.users.length;
+            
+            // 更新最近同步任务表格
+            renderRecentSyncTable();
+            
+            // 更新数据生命周期概览表格
+            renderLifecycleOverviewTable();
+        }
+        
+        // 渲染最近同步任务表格
+        function renderRecentSyncTable() {
+            const tableBody = document.getElementById('recent-sync-table');
+            const recentTasks = appData.syncTasks.slice(0, 5);
+            
+            tableBody.innerHTML = recentTasks.map(task => {
+                const dataSource = appData.dataSources.find(ds => ds.id === task.dataSourceId);
+                const targetModel = appData.models.find(m => m.id === task.targetModelId);
+                const statusClass = getStatusClass(task.status);
+                const statusText = getStatusText(task.status);
+                
+                return `
+                    <tr>
+                        <td>${task.name}</td>
+                        <td>${dataSource ? dataSource.name : '未知'}</td>
+                        <td>${targetModel ? targetModel.name : '未知'}</td>
+                        <td><span class="status ${statusClass}">${statusText}</span></td>
+                        <td>${task.lastExecuted}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+        
+        // 渲染数据生命周期概览表格
+        function renderLifecycleOverviewTable() {
+            const tableBody = document.getElementById('lifecycle-overview-table');
+            
+            // 按模型统计各状态数量
+            const modelStats = {};
+            appData.models.forEach(model => {
+                modelStats[model.id] = {
+                    name: model.name,
+                    draft: 0,
+                    pending: 0,
+                    published: 0,
+                    archived: 0
+                };
+            });
+            
+            appData.lifecycleRecords.forEach(record => {
+                if (modelStats[record.modelId]) {
+                    modelStats[record.modelId][record.status]++;
+                }
+            });
+            
+            tableBody.innerHTML = Object.values(modelStats).map(stat => `
+                <tr>
+                    <td>${stat.name}</td>
+                    <td>${stat.draft}</td>
+                    <td>${stat.pending}</td>
+                    <td>${stat.published}</td>
+                    <td>${stat.archived}</td>
+                </tr>
+            `).join('');
+        }
+        
+        // 获取状态样式类
+        function getStatusClass(status) {
+            const statusMap = {
+                'active': 'status-active',
+                'inactive': 'status-inactive',
+                'pending': 'status-pending',
+                'running': 'status-running',
+                'stopped': 'status-inactive',
+                'draft': 'status-pending',
+                'published': 'status-active',
+                'archived': 'status-inactive'
+            };
+            return statusMap[status] || 'status-pending';
+        }
+        
+        // 获取状态文本
+        function getStatusText(status) {
+            const statusMap = {
+                'active': '启用',
+                'inactive': '停用',
+                'pending': '等待中',
+                'running': '运行中',
+                'stopped': '已停止',
+                'draft': '草稿',
+                'published': '已发布',
+                'archived': '已归档'
+            };
+            return statusMap[status] || status;
+        }
+        
+        // 初始化数据模型管理
+        function initModelManagement() {
+            renderModelsTable();
+            
+            // 绑定搜索和筛选事件
+            document.getElementById('model-search').addEventListener('input', renderModelsTable);
+            document.getElementById('model-status-filter').addEventListener('change', renderModelsTable);
+            
+            // 绑定按钮事件
+            document.getElementById('btn-add-model').addEventListener('click', openAddModelModal);
+            document.getElementById('btn-add-field').addEventListener('click', addFieldToForm);
+            
+            // 绑定模态框按钮事件
+            document.getElementById('save-model-btn').addEventListener('click', saveModel);
+            document.getElementById('cancel-model-btn').addEventListener('click', closeModelModal);
+        }
+        
+        // 渲染数据模型表格
+        function renderModelsTable() {
+            const tableBody = document.getElementById('models-table');
+            const searchTerm = document.getElementById('model-search').value.toLowerCase();
+            const statusFilter = document.getElementById('model-status-filter').value;
+            
+            let filteredModels = appData.models;
+            
+            // 应用搜索过滤
+            if (searchTerm) {
+                filteredModels = filteredModels.filter(model => 
+                    model.name.toLowerCase().includes(searchTerm) ||
+                    model.description.toLowerCase().includes(searchTerm)
+                );
+            }
+            
+            // 应用状态过滤
+            if (statusFilter) {
+                filteredModels = filteredModels.filter(model => model.status === statusFilter);
+            }
+            
+            if (filteredModels.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="text-center">
+                            <div class="empty-state">
+                                <i class="icon icon-model"></i>
+                                <p>暂无数据模型</p>
+                                <button class="btn btn-primary" onclick="openAddModelModal()">
+                                    <i class="icon icon-plus"></i> 新建模型
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            tableBody.innerHTML = filteredModels.map(model => `
+                <tr>
+                    <td>${model.name}</td>
+                    <td>${model.description}</td>
+                    <td>${model.fields.length}</td>
+                    <td><span class="status ${getStatusClass(model.status)}">${getStatusText(model.status)}</span></td>
+                    <td>${model.createdAt}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-primary btn-sm" onclick="editModel(${model.id})">
+                                <i class="icon icon-edit"></i>
+                            </button>
+                            <button class="btn btn-danger btn-sm" onclick="deleteModel(${model.id})">
+                                <i class="icon icon-delete"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        // 打开新建模型模态框
+        function openAddModelModal() {
+            document.getElementById('model-modal-title').textContent = '新建数据模型';
+            document.getElementById('model-id').value = '';
+            document.getElementById('model-name').value = '';
+            document.getElementById('model-description').value = '';
+            document.getElementById('model-status').value = 'active';
+            document.getElementById('fields-container').innerHTML = '';
+            
+            // 添加默认字段
+            addFieldToForm();
+            
+            document.getElementById('model-modal').classList.add('active');
+        }
+        
+        // 编辑模型
+        function editModel(id) {
+            const model = appData.models.find(m => m.id === id);
+            if (!model) return;
+            
+            document.getElementById('model-modal-title').textContent = '编辑数据模型';
+            document.getElementById('model-id').value = model.id;
+            document.getElementById('model-name').value = model.name;
+            document.getElementById('model-description').value = model.description;
+            document.getElementById('model-status').value = model.status;
+            
+            // 渲染字段
+            const fieldsContainer = document.getElementById('fields-container');
+            fieldsContainer.innerHTML = model.fields.map((field, index) => `
+                <div class="field-item" data-index="${index}">
+                    <div class="field-info">
+                        <span class="field-name">${field.name}</span>
+                        <span class="field-type">${field.type}${field.required ? ' (必填)' : ''}</span>
+                    </div>
+                    <div class="field-actions">
+                        <button type="button" class="btn btn-danger btn-sm" onclick="removeField(${index})">
+                            <i class="icon icon-delete"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+            
+            document.getElementById('model-modal').classList.add('active');
+        }
+        
+        // 删除模型
+        function deleteModel(id) {
+            if (confirm('确定要删除这个数据模型吗？此操作不可恢复。')) {
+                appData.models = appData.models.filter(m => m.id !== id);
+                renderModelsTable();
+                updateStats();
+                alert('数据模型已删除');
+            }
+        }
+        
+        // 保存模型
+        function saveModel() {
+            const id = document.getElementById('model-id').value;
+            const name = document.getElementById('model-name').value.trim();
+            const description = document.getElementById('model-description').value.trim();
+            const status = document.getElementById('model-status').value;
+            
+            // 验证必填字段
+            if (!name) {
+                alert('请输入模型名称');
+                return;
+            }
+            
+            // 检查名称是否重复
+            const existingModel = appData.models.find(m => m.name === name && m.id !== parseInt(id));
+            if (existingModel) {
+                alert('模型名称已存在，请使用其他名称');
+                return;
+            }
+            
+            // 获取字段信息
+            const fieldsContainer = document.getElementById('fields-container');
+            const fieldItems = fieldsContainer.querySelectorAll('.field-item');
+            const fields = [];
+            
+            fieldItems.forEach((item, index) => {
+                const nameInput = item.querySelector('.field-name-input');
+                const typeSelect = item.querySelector('.field-type-select');
+                const requiredCheckbox = item.querySelector('.field-required-checkbox');
+                
+                if (nameInput && typeSelect) {
+                    const fieldName = nameInput.value.trim();
+                    if (fieldName) {
+                        fields.push({
+                            name: fieldName,
+                            type: typeSelect.value,
+                            required: requiredCheckbox ? requiredCheckbox.checked : false
+                        });
+                    }
+                }
+            });
+            
+            // 如果没有添加字段（显示模式），则添加默认字段
+            if (fields.length === 0 && fieldItems.length > 0) {
+                // 这是编辑模式，字段已经存在
+            }
+            
+            if (id) {
+                // 编辑现有模型
+                const modelIndex = appData.models.findIndex(m => m.id === parseInt(id));
+                if (modelIndex !== -1) {
+                    appData.models[modelIndex] = {
+                        ...appData.models[modelIndex],
+                        name,
+                        description,
+                        status,
+                        fields: fields.length > 0 ? fields : appData.models[modelIndex].fields
+                    };
+                    alert('数据模型已更新');
+                }
+            } else {
+                // 创建新模型
+                const newId = appData.models.length > 0 ? Math.max(...appData.models.map(m => m.id)) + 1 : 1;
+                appData.models.push({
+                    id: newId,
+                    name,
+                    description,
+                    fields: fields.length > 0 ? fields : [
+                        { name: 'ID', type: '字符串', required: true },
+                        { name: '名称', type: '字符串', required: true }
+                    ],
+                    status,
+                    createdAt: new Date().toLocaleString('zh-CN')
+                });
+                alert('数据模型已创建');
+            }
+            
+            closeModelModal();
+            renderModelsTable();
+            updateStats();
+        }
+        
+        // 关闭模型模态框
+        function closeModelModal() {
+            document.getElementById('model-modal').classList.remove('active');
+        }
+        
+        // 添加字段到表单
+        function addFieldToForm() {
+            const fieldsContainer = document.getElementById('fields-container');
+            const index = fieldsContainer.children.length;
+            
+            const fieldHtml = `
+                <div class="field-item" data-index="${index}">
+                    <div class="field-info" style="display: flex; gap: 10px; flex: 1; flex-wrap: wrap;">
+                        <input type="text" class="form-control field-name-input" placeholder="字段名称" style="flex: 1; min-width: 150px;">
+                        <select class="form-control field-type-select" style="width: 120px;">
+                            <option value="字符串">字符串</option>
+                            <option value="数值">数值</option>
+                            <option value="日期">日期</option>
+                            <option value="布尔">布尔</option>
+                            <option value="文本">文本</option>
+                        </select>
+                        <label style="display: flex; align-items: center; gap: 5px; white-space: nowrap;">
+                            <input type="checkbox" class="field-required-checkbox"> 必填
+                        </label>
+                    </div>
+                    <div class="field-actions">
+                        <button type="button" class="btn btn-danger btn-sm" onclick="removeField(${index})">
+                            <i class="icon icon-delete"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            fieldsContainer.insertAdjacentHTML('beforeend', fieldHtml);
+        }
+        
+        // 移除字段
+        function removeField(index) {
+            const fieldItem = document.querySelector(`.field-item[data-index="${index}"]`);
+            if (fieldItem) {
+                fieldItem.remove();
+            }
+        }
+        
+        // 初始化数据集成与同步
+        function initIntegration() {
+            renderSyncTasksTable();
+            renderDataSourcesTable();
+            
+            // 填充下拉框
+            populateSelectOptions();
+            
+            // 绑定搜索和筛选事件
+            document.getElementById('sync-task-search').addEventListener('input', renderSyncTasksTable);
+            document.getElementById('sync-status-filter').addEventListener('change', renderSyncTasksTable);
+            
+            // 绑定按钮事件
+            document.getElementById('btn-add-sync-task').addEventListener('click', openAddSyncTaskModal);
+            document.getElementById('btn-add-data-source').addEventListener('click', openAddDataSourceModal);
+            
+            // 绑定模态框按钮事件
+            document.getElementById('save-sync-task-btn').addEventListener('click', saveSyncTask);
+            document.getElementById('cancel-sync-task-btn').addEventListener('click', closeSyncTaskModal);
+            document.getElementById('save-data-source-btn').addEventListener('click', saveDataSource);
+            document.getElementById('cancel-data-source-btn').addEventListener('click', closeDataSourceModal);
+        }
+        
+        // 填充下拉框选项
+        function populateSelectOptions() {
+            // 填充数据源下拉框
+            const dataSourceSelect = document.getElementById('sync-data-source');
+            dataSourceSelect.innerHTML = '<option value="">请选择数据源</option>' + 
+                appData.dataSources.map(ds => `<option value="${ds.id}">${ds.name}</option>`).join('');
+            
+            // 填充目标模型下拉框
+            const targetModelSelect = document.getElementById('sync-target-model');
+            targetModelSelect.innerHTML = '<option value="">请选择目标模型</option>' + 
+                appData.models.filter(m => m.status === 'active').map(m => `<option value="${m.id}">${m.name}</option>`).join('');
+            
+            // 填充生命周期管理中的模型筛选
+            const lifecycleModelFilter = document.getElementById('lifecycle-model-filter');
+            if (lifecycleModelFilter) {
+                lifecycleModelFilter.innerHTML = '<option value="">全部模型</option>' + 
+                    appData.models.map(m => `<option value="${m.id}">${m.name}</option>`).join('');
+            }
+            
+            // 填充用户角色下拉框
+            const userRoleSelect = document.getElementById('user-role');
+            if (userRoleSelect) {
+                userRoleSelect.innerHTML = appData.roles.map(r => `<option value="${r.id}">${r.name}</option>`).join('');
+            }
+            
+            // 填充用户管理中的角色筛选
+            const userRoleFilter = document.getElementById('user-role-filter');
+            if (userRoleFilter) {
+                userRoleFilter.innerHTML = '<option value="">全部角色</option>' + 
+                    appData.roles.map(r => `<option value="${r.id}">${r.name}</option>`).join('');
+            }
+        }
+        
+        // 渲染同步任务表格
+        function renderSyncTasksTable() {
+            const tableBody = document.getElementById('sync-tasks-table');
+            const searchTerm = document.getElementById('sync-task-search').value.toLowerCase();
+            const statusFilter = document.getElementById('sync-status-filter').value;
+            
+            let filteredTasks = appData.syncTasks;
+            
+            // 应用搜索过滤
+            if (searchTerm) {
+                filteredTasks = filteredTasks.filter(task => 
+                    task.name.toLowerCase().includes(searchTerm) ||
+                    task.description.toLowerCase().includes(searchTerm)
+                );
+            }
+            
+            // 应用状态过滤
+            if (statusFilter) {
+                filteredTasks = filteredTasks.filter(task => task.status === statusFilter);
+            }
+            
+            if (filteredTasks.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="text-center">
+                            <div class="empty-state">
+                                <i class="icon icon-integration"></i>
+                                <p>暂无同步任务</p>
+                                <button class="btn btn-primary" onclick="openAddSyncTaskModal()">
+                                    <i class="icon icon-plus"></i> 新建同步任务
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            tableBody.innerHTML = filteredTasks.map(task => {
+                const dataSource = appData.dataSources.find(ds => ds.id === task.dataSourceId);
+                const targetModel = appData.models.find(m => m.id === task.targetModelId);
+                const frequencyMap = {
+                    'manual': '手动',
+                    'hourly': '每小时',
+                    'daily': '每天',
+                    'weekly': '每周',
+                    'monthly': '每月'
+                };
+                
+                return `
+                    <tr>
+                        <td>${task.name}</td>
+                        <td>${dataSource ? dataSource.name : '未知'}</td>
+                        <td>${targetModel ? targetModel.name : '未知'}</td>
+                        <td>${frequencyMap[task.frequency] || task.frequency}</td>
+                        <td><span class="status ${getStatusClass(task.status)}">${getStatusText(task.status)}</span></td>
+                        <td>${task.lastExecuted}</td>
+                        <td>
+                            <div class="action-buttons">
+                                ${task.status !== 'running' ? `
+                                    <button class="btn btn-success btn-sm" onclick="startSyncTask(${task.id})" title="启动">
+                                        <i class="icon icon-sync"></i>
+                                    </button>
+                                ` : `
+                                    <button class="btn btn-warning btn-sm" onclick="stopSyncTask(${task.id})" title="停止">
+                                        <i class="icon icon-stop"></i>
+                                    </button>
+                                `}
+                                <button class="btn btn-primary btn-sm" onclick="editSyncTask(${task.id})" title="编辑">
+                                    <i class="icon icon-edit"></i>
+                                </button>
+                                <button class="btn btn-danger btn-sm" onclick="deleteSyncTask(${task.id})" title="删除">
+                                    <i class="icon icon-delete"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+        
+        // 渲染数据源表格
+        function renderDataSourcesTable() {
+            const tableBody = document.getElementById('data-sources-table');
+            
+            if (appData.dataSources.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="text-center">
+                            <div class="empty-state">
+                                <i class="icon icon-integration"></i>
+                                <p>暂无数据源</p>
+                                <button class="btn btn-primary" onclick="openAddDataSourceModal()">
+                                    <i class="icon icon-plus"></i> 新建数据源
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            const typeMap = {
+                'mysql': 'MySQL',
+                'postgresql': 'PostgreSQL',
+                'oracle': 'Oracle',
+                'sqlserver': 'SQL Server',
+                'mongodb': 'MongoDB',
+                'api': 'REST API',
+                'csv': 'CSV文件',
+                'excel': 'Excel文件'
+            };
+            
+            tableBody.innerHTML = appData.dataSources.map(ds => `
+                <tr>
+                    <td>${ds.name}</td>
+                    <td>${typeMap[ds.type] || ds.type}</td>
+                    <td>${ds.connection}</td>
+                    <td><span class="status ${getStatusClass(ds.status)}">${getStatusText(ds.status)}</span></td>
+                    <td>${ds.createdAt}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-primary btn-sm" onclick="editDataSource(${ds.id})">
+                                <i class="icon icon-edit"></i>
+                            </button>
+                            <button class="btn btn-danger btn-sm" onclick="deleteDataSource(${ds.id})">
+                                <i class="icon icon-delete"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        // 打开新建同步任务模态框
+        function openAddSyncTaskModal() {
+            document.getElementById('sync-task-modal-title').textContent = '新建同步任务';
+            document.getElementById('sync-task-id').value = '';
+            document.getElementById('sync-task-name').value = '';
+            document.getElementById('sync-data-source').value = '';
+            document.getElementById('sync-target-model').value = '';
+            document.getElementById('sync-frequency').value = 'manual';
+            document.getElementById('sync-description').value = '';
+            
+            document.getElementById('sync-task-modal').classList.add('active');
+        }
+        
+        // 编辑同步任务
+        function editSyncTask(id) {
+            const task = appData.syncTasks.find(t => t.id === id);
+            if (!task) return;
+            
+            document.getElementById('sync-task-modal-title').textContent = '编辑同步任务';
+            document.getElementById('sync-task-id').value = task.id;
+            document.getElementById('sync-task-name').value = task.name;
+            document.getElementById('sync-data-source').value = task.dataSourceId;
+            document.getElementById('sync-target-model').value = task.targetModelId;
+            document.getElementById('sync-frequency').value = task.frequency;
+            document.getElementById('sync-description').value = task.description;
+            
+            document.getElementById('sync-task-modal').classList.add('active');
+        }
+        
+        // 启动同步任务
+        function startSyncTask(id) {
+            const task = appData.syncTasks.find(t => t.id === id);
+            if (task) {
+                task.status = 'running';
+                task.lastExecuted = new Date().toLocaleString('zh-CN');
+                renderSyncTasksTable();
+                updateStats();
+                alert(`同步任务"${task.name}"已启动`);
+            }
+        }
+        
+        // 停止同步任务
+        function stopSyncTask(id) {
+            const task = appData.syncTasks.find(t => t.id === id);
+            if (task) {
+                task.status = 'stopped';
+                renderSyncTasksTable();
+                updateStats();
+                alert(`同步任务"${task.name}"已停止`);
+            }
+        }
+        
+        // 删除同步任务
+        function deleteSyncTask(id) {
+            if (confirm('确定要删除这个同步任务吗？此操作不可恢复。')) {
+                appData.syncTasks = appData.syncTasks.filter(t => t.id !== id);
+                renderSyncTasksTable();
+                updateStats();
+                alert('同步任务已删除');
+            }
+        }
+        
+        // 保存同步任务
+        function saveSyncTask() {
+            const id = document.getElementById('sync-task-id').value;
+            const name = document.getElementById('sync-task-name').value.trim();
+            const dataSourceId = parseInt(document.getElementById('sync-data-source').value);
+            const targetModelId = parseInt(document.getElementById('sync-target-model').value);
+            const frequency = document.getElementById('sync-frequency').value;
+            const description = document.getElementById('sync-description').value.trim();
+            
+            // 验证必填字段
+            if (!name) {
+                alert('请输入任务名称');
+                return;
+            }
+            if (!dataSourceId) {
+                alert('请选择数据源');
+                return;
+            }
+            if (!targetModelId) {
+                alert('请选择目标模型');
+                return;
+            }
+            
+            // 检查名称是否重复
+            const existingTask = appData.syncTasks.find(t => t.name === name && t.id !== parseInt(id));
+            if (existingTask) {
+                alert('任务名称已存在，请使用其他名称');
+                return;
+            }
+            
+            if (id) {
+                // 编辑现有任务
+                const taskIndex = appData.syncTasks.findIndex(t => t.id === parseInt(id));
+                if (taskIndex !== -1) {
+                    appData.syncTasks[taskIndex] = {
+                        ...appData.syncTasks[taskIndex],
+                        name,
+                        dataSourceId,
+                        targetModelId,
+                        frequency,
+                        description
+                    };
+                    alert('同步任务已更新');
+                }
+            } else {
+                // 创建新任务
+                const newId = appData.syncTasks.length > 0 ? Math.max(...appData.syncTasks.map(t => t.id)) + 1 : 1;
+                appData.syncTasks.push({
+                    id: newId,
+                    name,
+                    dataSourceId,
+                    targetModelId,
+                    frequency,
+                    description,
+                    status: 'stopped',
+                    lastExecuted: '从未执行',
+                    createdAt: new Date().toLocaleString('zh-CN')
+                });
+                alert('同步任务已创建');
+            }
+            
+            closeSyncTaskModal();
+            renderSyncTasksTable();
+            updateStats();
+        }
+        
+        // 关闭同步任务模态框
+        function closeSyncTaskModal() {
+            document.getElementById('sync-task-modal').classList.remove('active');
+        }
+        
+        // 打开新建数据源模态框
+        function openAddDataSourceModal() {
+            document.getElementById('data-source-modal-title').textContent = '新建数据源';
+            document.getElementById('data-source-id').value = '';
+            document.getElementById('data-source-name').value = '';
+            document.getElementById('data-source-type').value = 'mysql';
+            document.getElementById('data-source-connection').value = '';
+            document.getElementById('data-source-status').value = 'active';
+            
+            document.getElementById('data-source-modal').classList.add('active');
+        }
+        
+        // 编辑数据源
+        function editDataSource(id) {
+            const dataSource = appData.dataSources.find(ds => ds.id === id);
+            if (!dataSource) return;
+            
+            document.getElementById('data-source-modal-title').textContent = '编辑数据源';
+            document.getElementById('data-source-id').value = dataSource.id;
+            document.getElementById('data-source-name').value = dataSource.name;
+            document.getElementById('data-source-type').value = dataSource.type;
+            document.getElementById('data-source-connection').value = dataSource.connection;
+            document.getElementById('data-source-status').value = dataSource.status;
+            
+            document.getElementById('data-source-modal').classList.add('active');
+        }
+        
+        // 删除数据源
+        function deleteDataSource(id) {
+            // 检查是否有同步任务使用此数据源
+            const usingTasks = appData.syncTasks.filter(t => t.dataSourceId === id);
+            if (usingTasks.length > 0) {
+                alert(`此数据源被 ${usingTasks.length} 个同步任务使用，无法删除`);
+                return;
+            }
+            
+            if (confirm('确定要删除这个数据源吗？此操作不可恢复。')) {
+                appData.dataSources = appData.dataSources.filter(ds => ds.id !== id);
+                renderDataSourcesTable();
+                populateSelectOptions();
+                alert('数据源已删除');
+            }
+        }
+        
+        // 保存数据源
+        function saveDataSource() {
+            const id = document.getElementById('data-source-id').value;
+            const name = document.getElementById('data-source-name').value.trim();
+            const type = document.getElementById('data-source-type').value;
+            const connection = document.getElementById('data-source-connection').value.trim();
+            const status = document.getElementById('data-source-status').value;
+            
+            // 验证必填字段
+            if (!name) {
+                alert('请输入数据源名称');
+                return;
+            }
+            if (!connection) {
+                alert('请输入连接信息');
+                return;
+            }
+            
+            // 检查名称是否重复
+            const existingDataSource = appData.dataSources.find(ds => ds.name === name && ds.id !== parseInt(id));
+            if (existingDataSource) {
+                alert('数据源名称已存在，请使用其他名称');
+                return;
+            }
+            
+            if (id) {
+                // 编辑现有数据源
+                const dsIndex = appData.dataSources.findIndex(ds => ds.id === parseInt(id));
+                if (dsIndex !== -1) {
+                    appData.dataSources[dsIndex] = {
+                        ...appData.dataSources[dsIndex],
+                        name,
+                        type,
+                        connection,
+                        status
+                    };
+                    alert('数据源已更新');
+                }
+            } else {
+                // 创建新数据源
+                const newId = appData.dataSources.length > 0 ? Math.max(...appData.dataSources.map(ds => ds.id)) + 1 : 1;
+                appData.dataSources.push({
+                    id: newId,
+                    name,
+                    type,
+                    connection,
+                    status,
+                    createdAt: new Date().toLocaleString('zh-CN')
+                });
+                alert('数据源已创建');
+            }
+            
+            closeDataSourceModal();
+            renderDataSourcesTable();
+            populateSelectOptions();
+        }
+        
+        // 关闭数据源模态框
+        function closeDataSourceModal() {
+            document.getElementById('data-source-modal').classList.remove('active');
+        }
+        
+        // 初始化数据生命周期管理
+        function initLifecycle() {
+            renderLifecycleTable();
+            
+            // 绑定搜索和筛选事件
+            document.getElementById('lifecycle-search').addEventListener('input', renderLifecycleTable);
+            document.getElementById('lifecycle-status-filter').addEventListener('change', renderLifecycleTable);
+            document.getElementById('lifecycle-model-filter').addEventListener('change', renderLifecycleTable);
+            
+            // 绑定关闭详情模态框按钮
+            document.getElementById('close-lifecycle-detail-btn').addEventListener('click', closeLifecycleDetailModal);
+        }
+        
+        // 渲染数据生命周期表格
+        function renderLifecycleTable() {
+            const tableBody = document.getElementById('lifecycle-table');
+            const searchTerm = document.getElementById('lifecycle-search').value.toLowerCase();
+            const statusFilter = document.getElementById('lifecycle-status-filter').value;
+            const modelFilter = document.getElementById('lifecycle-model-filter').value;
+            
+            let filteredRecords = appData.lifecycleRecords;
+            
+            // 应用搜索过滤
+            if (searchTerm) {
+                filteredRecords = filteredRecords.filter(record => 
+                    record.content.toLowerCase().includes(searchTerm)
+                );
+            }
+            
+            // 应用状态过滤
+            if (statusFilter) {
+                filteredRecords = filteredRecords.filter(record => record.status === statusFilter);
+            }
+            
+            // 应用模型过滤
+            if (modelFilter) {
+                filteredRecords = filteredRecords.filter(record => record.modelId === parseInt(modelFilter));
+            }
+            
+            if (filteredRecords.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="text-center">
+                            <div class="empty-state">
+                                <i class="icon icon-lifecycle"></i>
+                                <p>暂无数据记录</p>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            tableBody.innerHTML = filteredRecords.map(record => {
+                const model = appData.models.find(m => m.id === record.modelId);
+                
+                // 生成操作按钮
+                let actionButtons = `
+                    <button class="btn btn-primary btn-sm" onclick="viewLifecycleDetail(${record.id})" title="查看详情">
+                        <i class="icon icon-view"></i>
+                    </button>
+                `;
+                
+                // 根据状态添加不同的操作按钮
+                if (record.status === 'draft') {
+                    actionButtons += `
+                        <button class="btn btn-warning btn-sm" onclick="submitForApproval(${record.id})" title="提交审批">
+                            <i class="icon icon-sync"></i>
+                        </button>
+                    `;
+                } else if (record.status === 'pending') {
+                    actionButtons += `
+                        <button class="btn btn-success btn-sm" onclick="approveRecord(${record.id})" title="审批通过">
+                            <i class="icon icon-save"></i>
+                        </button>
+                        <button class="btn btn-danger btn-sm" onclick="rejectRecord(${record.id})" title="审批拒绝">
+                            <i class="icon icon-delete"></i>
+                        </button>
+                    `;
+                } else if (record.status === 'published') {
+                    actionButtons += `
+                        <button class="btn btn-secondary btn-sm" onclick="archiveRecord(${record.id})" title="归档">
+                            <i class="icon icon-settings"></i>
+                        </button>
+                    `;
+                }
+                
+                return `
+                    <tr>
+                        <td>${record.id}</td>
+                        <td>${model ? model.name : '未知模型'}</td>
+                        <td>${record.content.length > 50 ? record.content.substring(0, 50) + '...' : record.content}</td>
+                        <td><span class="status ${getStatusClass(record.status)}">${getStatusText(record.status)}</span></td>
+                        <td>${record.createdAt}</td>
+                        <td>${record.updatedAt}</td>
+                        <td>
+                            <div class="action-buttons">
+                                ${actionButtons}
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+        
+        // 查看生命周期详情
+        function viewLifecycleDetail(id) {
+            const record = appData.lifecycleRecords.find(r => r.id === id);
+            if (!record) return;
+            
+            const model = appData.models.find(m => m.id === record.modelId);
+            
+            // 填充基本信息
+            const basicInfoHtml = `
+                <div class="form-group">
+                    <label class="form-label">数据ID</label>
+                    <p>${record.id}</p>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">数据模型</label>
+                    <p>${model ? model.name : '未知模型'}</p>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">主要内容</label>
+                    <p>${record.content}</p>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">当前状态</label>
+                    <p><span class="status ${getStatusClass(record.status)}">${getStatusText(record.status)}</span></p>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">创建时间</label>
+                    <p>${record.createdAt}</p>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">更新时间</label>
+                    <p>${record.updatedAt}</p>
+                </div>
+            `;
+            
+            document.getElementById('lifecycle-basic-info').innerHTML = basicInfoHtml;
+            
+            // 填充时间线
+            const timelineHtml = record.history.map(h => `
+                <div class="timeline-item">
+                    <div class="timeline-date">${h.date}</div>
+                    <div class="timeline-content">
+                        <div class="timeline-action">${h.action}</div>
+                        <div class="timeline-user">操作人: ${h.user}</div>
+                    </div>
+                </div>
+            `).join('');
+            
+            document.getElementById('lifecycle-timeline').innerHTML = timelineHtml;
+            
+            document.getElementById('lifecycle-detail-modal').classList.add('active');
+        }
+        
+        // 关闭生命周期详情模态框
+        function closeLifecycleDetailModal() {
+            document.getElementById('lifecycle-detail-modal').classList.remove('active');
+        }
+        
+        // 提交审批
+        function submitForApproval(id) {
+            const record = appData.lifecycleRecords.find(r => r.id === id);
+            if (record && record.status === 'draft') {
+                record.status = 'pending';
+                record.updatedAt = new Date().toLocaleString('zh-CN');
+                record.history.push({
+                    action: '提交审批',
+                    user: '当前用户',
+                    date: new Date().toLocaleString('zh-CN')
+                });
+                renderLifecycleTable();
+                updateStats();
+                alert('数据已提交审批');
+            }
+        }
+        
+        // 审批通过
+        function approveRecord(id) {
+            if (confirm('确定要审批通过这条数据吗？')) {
+                const record = appData.lifecycleRecords.find(r => r.id === id);
+                if (record && record.status === 'pending') {
+                    record.status = 'published';
+                    record.updatedAt = new Date().toLocaleString('zh-CN');
+                    record.history.push({
+                        action: '审批通过',
+                        user: '当前用户',
+                        date: new Date().toLocaleString('zh-CN')
+                    });
+                    record.history.push({
+                        action: '发布数据',
+                        user: '当前用户',
+                        date: new Date().toLocaleString('zh-CN')
+                    });
+                    renderLifecycleTable();
+                    updateStats();
+                    alert('数据已审批通过并发布');
+                }
+            }
+        }
+        
+        // 审批拒绝
+        function rejectRecord(id) {
+            if (confirm('确定要审批拒绝这条数据吗？')) {
+                const record = appData.lifecycleRecords.find(r => r.id === id);
+                if (record && record.status === 'pending') {
+                    record.status = 'draft';
+                    record.updatedAt = new Date().toLocaleString('zh-CN');
+                    record.history.push({
+                        action: '审批拒绝',
+                        user: '当前用户',
+                        date: new Date().toLocaleString('zh-CN')
+                    });
+                    renderLifecycleTable();
+                    updateStats();
+                    alert('数据已审批拒绝，状态已退回为草稿');
+                }
+            }
+        }
+        
+        // 归档数据
+        function archiveRecord(id) {
+            if (confirm('确定要归档这条数据吗？归档后的数据将不能再修改。')) {
+                const record = appData.lifecycleRecords.find(r => r.id === id);
+                if (record && record.status === 'published') {
+                    record.status = 'archived';
+                    record.updatedAt = new Date().toLocaleString('zh-CN');
+                    record.history.push({
+                        action: '归档数据',
+                        user: '当前用户',
+                        date: new Date().toLocaleString('zh-CN')
+                    });
+                    renderLifecycleTable();
+                    updateStats();
+                    alert('数据已归档');
+                }
+            }
+        }
+        
+        // 初始化用户权限管理
+        function initUserPermission() {
+            renderUsersTable();
+            renderRolesTable();
+            renderPermissionMatrix();
+            
+            // 绑定搜索和筛选事件
+            document.getElementById('user-search').addEventListener('input', renderUsersTable);
+            document.getElementById('user-role-filter').addEventListener('change', renderUsersTable);
+            document.getElementById('user-status-filter').addEventListener('change', renderUsersTable);
+            
+            // 绑定按钮事件
+            document.getElementById('btn-add-user').addEventListener('click', openAddUserModal);
+            document.getElementById('btn-add-role').addEventListener('click', openAddRoleModal);
+            
+            // 绑定模态框按钮事件
+            document.getElementById('save-user-btn').addEventListener('click', saveUser);
+            document.getElementById('cancel-user-btn').addEventListener('click', closeUserModal);
+            document.getElementById('save-role-btn').addEventListener('click', saveRole);
+            document.getElementById('cancel-role-btn').addEventListener('click', closeRoleModal);
+        }
+        
+        // 渲染用户表格
+        function renderUsersTable() {
+            const tableBody = document.getElementById('users-table');
+            const searchTerm = document.getElementById('user-search').value.toLowerCase();
+            const roleFilter = document.getElementById('user-role-filter').value;
+            const statusFilter = document.getElementById('user-status-filter').value;
+            
+            let filteredUsers = appData.users;
+            
+            // 应用搜索过滤
+            if (searchTerm) {
+                filteredUsers = filteredUsers.filter(user => 
+                    user.username.toLowerCase().includes(searchTerm) ||
+                    user.name.toLowerCase().includes(searchTerm) ||
+                    user.email.toLowerCase().includes(searchTerm)
+                );
+            }
+            
+            // 应用角色过滤
+            if (roleFilter) {
+                filteredUsers = filteredUsers.filter(user => user.roleId === parseInt(roleFilter));
+            }
+            
+            // 应用状态过滤
+            if (statusFilter) {
+                filteredUsers = filteredUsers.filter(user => user.status === statusFilter);
+            }
+            
+            if (filteredUsers.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="text-center">
+                            <div class="empty-state">
+                                <i class="icon icon-user"></i>
+                                <p>暂无用户</p>
+                                <button class="btn btn-primary" onclick="openAddUserModal()">
+                                    <i class="icon icon-plus"></i> 新建用户
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            tableBody.innerHTML = filteredUsers.map(user => {
+                const role = appData.roles.find(r => r.id === user.roleId);
+                
+                return `
+                    <tr>
+                        <td>${user.username}</td>
+                        <td>${user.name}</td>
+                        <td>${user.email}</td>
+                        <td><span class="tag">${role ? role.name : '未知角色'}</span></td>
+                        <td><span class="status ${getStatusClass(user.status)}">${getStatusText(user.status)}</span></td>
+                        <td>${user.createdAt}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn btn-primary btn-sm" onclick="editUser(${user.id})">
+                                    <i class="icon icon-edit"></i>
+                                </button>
+                                <button class="btn btn-danger btn-sm" onclick="deleteUser(${user.id})">
+                                    <i class="icon icon-delete"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+        
+        // 渲染角色表格
+        function renderRolesTable() {
+            const tableBody = document.getElementById('roles-table');
+            
+            if (appData.roles.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="text-center">
+                            <div class="empty-state">
+                                <i class="icon icon-role"></i>
+                                <p>暂无角色</p>
+                                <button class="btn btn-primary" onclick="openAddRoleModal()">
+                                    <i class="icon icon-plus"></i> 新建角色
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            tableBody.innerHTML = appData.roles.map(role => `
+                <tr>
+                    <td>${role.name}</td>
+                    <td>${role.description}</td>
+                    <td>${role.userCount}</td>
+                    <td>${role.createdAt}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-primary btn-sm" onclick="editRole(${role.id})">
+                                <i class="icon icon-edit"></i>
+                            </button>
+                            <button class="btn btn-danger btn-sm" onclick="deleteRole(${role.id})">
+                                <i class="icon icon-delete"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        // 渲染权限矩阵
+        function renderPermissionMatrix() {
+            const tableBody = document.getElementById('permission-matrix-table');
+            
+            // 使用系统管理员的权限作为示例
+            const adminRole = appData.roles.find(r => r.id === 1);
+            if (!adminRole) return;
+            
+            tableBody.innerHTML = appData.modules.map(module => {
+                const permissions = adminRole.permissions[module] || {};
+                return `
+                    <tr>
+                        <td><strong>${module}</strong></td>
+                        <td><input type="checkbox" class="permission-checkbox" ${permissions.view ? 'checked' : ''} disabled></td>
+                        <td><input type="checkbox" class="permission-checkbox" ${permissions.create ? 'checked' : ''} disabled></td>
+                        <td><input type="checkbox" class="permission-checkbox" ${permissions.edit ? 'checked' : ''} disabled></td>
+                        <td><input type="checkbox" class="permission-checkbox" ${permissions.delete ? 'checked' : ''} disabled></td>
+                        <td><input type="checkbox" class="permission-checkbox" ${permissions.approve ? 'checked' : ''} disabled></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+        
+        // 打开新建用户模态框
+        function openAddUserModal() {
+            document.getElementById('user-modal-title').textContent = '新建用户';
+            document.getElementById('user-id').value = '';
+            document.getElementById('user-username').value = '';
+            document.getElementById('user-name').value = '';
+            document.getElementById('user-email').value = '';
+            document.getElementById('user-password').value = '';
+            document.getElementById('user-role').value = appData.roles.length > 0 ? appData.roles[0].id : '';
+            document.getElementById('user-status').value = 'active';
+            
+            // 显示密码字段
+            document.getElementById('user-password-group').style.display = 'block';
+            
+            document.getElementById('user-modal').classList.add('active');
+        }
+        
+        // 编辑用户
+        function editUser(id) {
+            const user = appData.users.find(u => u.id === id);
+            if (!user) return;
+            
+            document.getElementById('user-modal-title').textContent = '编辑用户';
+            document.getElementById('user-id').value = user.id;
+            document.getElementById('user-username').value = user.username;
+            document.getElementById('user-name').value = user.name;
+            document.getElementById('user-email').value = user.email;
+            document.getElementById('user-password').value = '';
+            document.getElementById('user-role').value = user.roleId;
+            document.getElementById('user-status').value = user.status;
+            
+            // 隐藏密码字段（编辑时不显示密码）
+            document.getElementById('user-password-group').style.display = 'none';
+            
+            document.getElementById('user-modal').classList.add('active');
+        }
+        
+        // 删除用户
+        function deleteUser(id) {
+            // 不能删除自己（假设当前用户是admin，id为1）
+            if (id === 1) {
+                alert('不能删除当前登录用户');
+                return;
+            }
+            
+            if (confirm('确定要删除这个用户吗？此操作不可恢复。')) {
+                const user = appData.users.find(u => u.id === id);
+                if (user) {
+                    // 更新角色的用户数量
+                    const role = appData.roles.find(r => r.id === user.roleId);
+                    if (role) {
+                        role.userCount--;
+                    }
+                    
+                    appData.users = appData.users.filter(u => u.id !== id);
+                    renderUsersTable();
+                    renderRolesTable();
+                    updateStats();
+                    alert('用户已删除');
+                }
+            }
+        }
+        
+        // 保存用户
+        function saveUser() {
+            const id = document.getElementById('user-id').value;
+            const username = document.getElementById('user-username').value.trim();
+            const name = document.getElementById('user-name').value.trim();
+            const email = document.getElementById('user-email').value.trim();
+            const password = document.getElementById('user-password').value;
+            const roleId = parseInt(document.getElementById('user-role').value);
+            const status = document.getElementById('user-status').value;
+            
+            // 验证必填字段
+            if (!username) {
+                alert('请输入用户名');
+                return;
+            }
+            if (!name) {
+                alert('请输入姓名');
+                return;
+            }
+            if (!email) {
+                alert('请输入邮箱');
+                return;
+            }
+            if (!id && !password) {
+                alert('请输入密码');
+                return;
+            }
+            
+            // 简单的邮箱验证
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                alert('请输入有效的邮箱地址');
+                return;
+            }
+            
+            // 检查用户名是否重复
+            const existingUser = appData.users.find(u => u.username === username && u.id !== parseInt(id));
+            if (existingUser) {
+                alert('用户名已存在，请使用其他用户名');
+                return;
+            }
+            
+            // 检查邮箱是否重复
+            const existingEmail = appData.users.find(u => u.email === email && u.id !== parseInt(id));
+            if (existingEmail) {
+                alert('邮箱已存在，请使用其他邮箱');
+                return;
+            }
+            
+            if (id) {
+                // 编辑现有用户
+                const userIndex = appData.users.findIndex(u => u.id === parseInt(id));
+                if (userIndex !== -1) {
+                    const oldRoleId = appData.users[userIndex].roleId;
+                    
+                    // 如果角色改变，更新角色用户数量
+                    if (oldRoleId !== roleId) {
+                        const oldRole = appData.roles.find(r => r.id === oldRoleId);
+                        const newRole = appData.roles.find(r => r.id === roleId);
+                        if (oldRole) oldRole.userCount--;
+                        if (newRole) newRole.userCount++;
+                    }
+                    
+                    appData.users[userIndex] = {
+                        ...appData.users[userIndex],
+                        username,
+                        name,
+                        email,
+                        roleId,
+                        status
+                    };
+                    alert('用户已更新');
+                }
+            } else {
+                // 创建新用户
+                const newId = appData.users.length > 0 ? Math.max(...appData.users.map(u => u.id)) + 1 : 1;
+                appData.users.push({
+                    id: newId,
+                    username,
+                    name,
+                    email,
+                    password: password || '123456',
+                    roleId,
+                    status,
+                    createdAt: new Date().toLocaleString('zh-CN')
+                });
+                
+                // 更新角色用户数量
+                const role = appData.roles.find(r => r.id === roleId);
+                if (role) {
+                    role.userCount++;
+                }
+                
+                alert('用户已创建');
+            }
+            
+            closeUserModal();
+            renderUsersTable();
+            renderRolesTable();
+            updateStats();
+        }
+        
+        // 关闭用户模态框
+        function closeUserModal() {
+            document.getElementById('user-modal').classList.remove('active');
+        }
+        
+        // 打开新建角色模态框
+        function openAddRoleModal() {
+            document.getElementById('role-modal-title').textContent = '新建角色';
+            document.getElementById('role-id').value = '';
+            document.getElementById('role-name').value = '';
+            document.getElementById('role-description').value = '';
+            
+            // 渲染权限设置
+            renderRolePermissionsForm();
+            
+            document.getElementById('role-modal').classList.add('active');
+        }
+        
+        // 编辑角色
+        function editRole(id) {
+            const role = appData.roles.find(r => r.id === id);
+            if (!role) return;
+            
+            document.getElementById('role-modal-title').textContent = '编辑角色';
+            document.getElementById('role-id').value = role.id;
+            document.getElementById('role-name').value = role.name;
+            document.getElementById('role-description').value = role.description;
+            
+            // 渲染权限设置
+            renderRolePermissionsForm(role);
+            
+            document.getElementById('role-modal').classList.add('active');
+        }
+        
+        // 渲染角色权限表单
+        function renderRolePermissionsForm(role = null) {
+            const container = document.getElementById('role-permissions-container');
+            
+            container.innerHTML = appData.modules.map(module => {
+                const permissions = role ? (role.permissions[module] || {}) : {};
+                return `
+                    <div class="card" style="margin-bottom: 15px;">
+                        <div class="card-header" style="padding: 10px 15px; margin-bottom: 10px;">
+                            <h4 style="font-size: 0.95rem;">${module}</h4>
+                        </div>
+                        <div style="display: flex; flex-wrap: wrap; gap: 15px; padding: 0 15px 10px;">
+                            <label style="display: flex; align-items: center; gap: 5px;">
+                                <input type="checkbox" class="permission-checkbox" data-module="${module}" data-permission="view" ${permissions.view ? 'checked' : ''}>
+                                查看
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 5px;">
+                                <input type="checkbox" class="permission-checkbox" data-module="${module}" data-permission="create" ${permissions.create ? 'checked' : ''}>
+                                创建
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 5px;">
+                                <input type="checkbox" class="permission-checkbox" data-module="${module}" data-permission="edit" ${permissions.edit ? 'checked' : ''}>
+                                编辑
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 5px;">
+                                <input type="checkbox" class="permission-checkbox" data-module="${module}" data-permission="delete" ${permissions.delete ? 'checked' : ''}>
+                                删除
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 5px;">
+                                <input type="checkbox" class="permission-checkbox" data-module="${module}" data-permission="approve" ${permissions.approve ? 'checked' : ''}>
+                                审批
+                            </label>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        // 删除角色
+        function deleteRole(id) {
+            // 不能删除系统内置角色（id为1-4）
+            if (id <= 4) {
+                alert('不能删除系统内置角色');
+                return;
+            }
+            
+            // 检查是否有用户使用此角色
+            const usingUsers = appData.users.filter(u => u.roleId === id);
+            if (usingUsers.length > 0) {
+                alert(`此角色被 ${usingUsers.length} 个用户使用，无法删除`);
+                return;
+            }
+            
+            if (confirm('确定要删除这个角色吗？此操作不可恢复。')) {
+                appData.roles = appData.roles.filter(r => r.id !== id);
+                renderRolesTable();
+                populateSelectOptions();
+                alert('角色已删除');
+            }
+        }
+        
+        // 保存角色
+        function saveRole() {
+            const id = document.getElementById('role-id').value;
+            const name = document.getElementById('role-name').value.trim();
+            const description = document.getElementById('role-description').value.trim();
+            
+            // 验证必填字段
+            if (!name) {
+                alert('请输入角色名称');
+                return;
+            }
+            
+            // 检查名称是否重复
+            const existingRole = appData.roles.find(r => r.name === name && r.id !== parseInt(id));
+            if (existingRole) {
+                alert('角色名称已存在，请使用其他名称');
+                return;
+            }
+            
+            // 获取权限设置
+            const permissions = {};
+            const checkboxes = document.querySelectorAll('.permission-checkbox[data-module]');
+            
+            checkboxes.forEach(checkbox => {
+                const module = checkbox.getAttribute('data-module');
+                const permission = checkbox.getAttribute('data-permission');
+                
+                if (!permissions[module]) {
+                    permissions[module] = {
+                        view: false,
+                        create: false,
+                        edit: false,
+                        delete: false,
+                        approve: false
+                    };
+                }
+                
+                permissions[module][permission] = checkbox.checked;
+            });
+            
+            if (id) {
+                // 编辑现有角色
+                const roleIndex = appData.roles.findIndex(r => r.id === parseInt(id));
+                if (roleIndex !== -1) {
+                    appData.roles[roleIndex] = {
+                        ...appData.roles[roleIndex],
+                        name,
+                        description,
+                        permissions
+                    };
+                    alert('角色已更新');
+                }
+            } else {
+                // 创建新角色
+                const newId = appData.roles.length > 0 ? Math.max(...appData.roles.map(r => r.id)) + 1 : 1;
+                appData.roles.push({
+                    id: newId,
+                    name,
+                    description,
+                    permissions,
+                    userCount: 0,
+                    createdAt: new Date().toLocaleString('zh-CN')
+                });
+                alert('角色已创建');
+            }
+            
+            closeRoleModal();
+            renderRolesTable();
+            populateSelectOptions();
+        }
+        
+        // 关闭角色模态框
+        function closeRoleModal() {
+            document.getElementById('role-modal').classList.remove('active');
+        }
+        
+        // 初始化模态框
+        function initModals() {
+            // 关闭模态框按钮
+            document.getElementById('close-model-modal').addEventListener('click', closeModelModal);
+            document.getElementById('close-sync-task-modal').addEventListener('click', closeSyncTaskModal);
+            document.getElementById('close-data-source-modal').addEventListener('click', closeDataSourceModal);
+            document.getElementById('close-lifecycle-detail-modal').addEventListener('click', closeLifecycleDetailModal);
+            document.getElementById('close-user-modal').addEventListener('click', closeUserModal);
+            document.getElementById('close-role-modal').addEventListener('click', closeRoleModal);
+            
+            // 点击模态框外部关闭
+            document.querySelectorAll('.modal').forEach(modal => {
+                modal.addEventListener('click', function(e) {
+                    if (e.target === this) {
+                        this.classList.remove('active');
+                    }
+                });
+            });
+        }
+    </script>
+</body>
+</html>

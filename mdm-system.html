@@ -742,6 +742,160 @@
         .icon-user::before { content: "👤"; }
         .icon-role::before { content: "👥"; }
         .icon-settings::before { content: "⚙️"; }
+        
+        /* 字段高级属性样式 */
+        .field-advanced {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 4px;
+            border-left: 3px solid #3498db;
+        }
+        
+        .field-advanced-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+        
+        .field-advanced-row:last-child {
+            margin-bottom: 0;
+        }
+        
+        .field-advanced-group {
+            display: flex;
+            flex-direction: column;
+            min-width: 120px;
+        }
+        
+        .field-advanced-group label {
+            font-size: 0.85rem;
+            color: #7f8c8d;
+            margin-bottom: 3px;
+        }
+        
+        .field-advanced-group input,
+        .field-advanced-group select {
+            padding: 6px 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+        
+        .toggle-advanced {
+            cursor: pointer;
+            color: #3498db;
+            font-size: 0.85rem;
+            text-decoration: underline;
+            user-select: none;
+        }
+        
+        .toggle-advanced:hover {
+            color: #2980b9;
+        }
+        
+        /* 接口类型标签样式 */
+        .interface-type {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        
+        .interface-type-receive {
+            background-color: #e3f2fd;
+            color: #1976d2;
+        }
+        
+        .interface-type-distribute {
+            background-color: #fff3e0;
+            color: #f57c00;
+        }
+        
+        /* 数据编辑表单样式 */
+        .data-edit-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+        
+        .data-field-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .data-field-group label {
+            font-weight: 500;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+        
+        .data-field-group label .required-mark {
+            color: #e74c3c;
+            margin-left: 2px;
+        }
+        
+        .data-field-group input,
+        .data-field-group select,
+        .data-field-group textarea {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+        
+        .data-field-group input:focus,
+        .data-field-group select:focus,
+        .data-field-group textarea:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+        }
+        
+        /* 标签页样式 */
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #ddd;
+            margin-bottom: 20px;
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -1px;
+            font-weight: 500;
+            color: #7f8c8d;
+            transition: all 0.3s ease;
+        }
+        
+        .tab:hover {
+            color: #3498db;
+        }
+        
+        .tab.active {
+            color: #3498db;
+            border-bottom-color: #3498db;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        /* 模态框更大尺寸 */
+        .modal-large .modal-content {
+            max-width: 900px;
+        }
+        
+        .modal-xl .modal-content {
+            max-width: 1100px;
+        }
     </style>
 </head>
 <body>
@@ -927,71 +1081,157 @@
                 
                 <!-- 数据集成与同步部分 -->
                 <div class="section" id="section-integration">
-                    <div class="card">
-                        <div class="card-header">
-                            <h3 class="card-title">同步任务管理</h3>
-                            <button class="btn btn-primary" id="btn-add-sync-task">
-                                <i class="icon icon-plus"></i> 新建同步任务
-                            </button>
-                        </div>
-                        
-                        <div class="filter-bar">
-                            <div class="search-box">
-                                <i class="search-icon icon icon-search"></i>
-                                <input type="text" id="sync-task-search" placeholder="搜索任务名称...">
+                    <!-- 标签页导航 -->
+                    <div class="tabs" id="integration-tabs">
+                        <div class="tab active" data-tab="receive">接收接口管理</div>
+                        <div class="tab" data-tab="distribute">分发接口管理</div>
+                    </div>
+                    
+                    <!-- 接收接口标签页内容 -->
+                    <div class="tab-content active" id="tab-receive">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">接收任务管理</h3>
+                                <div style="display: flex; gap: 10px;">
+                                    <span class="interface-type interface-type-receive">接收接口</span>
+                                    <button class="btn btn-primary" id="btn-add-receive-task">
+                                        <i class="icon icon-plus"></i> 新建接收任务
+                                    </button>
+                                </div>
                             </div>
-                            <select class="form-control" id="sync-status-filter" style="width: 150px;">
-                                <option value="">全部状态</option>
-                                <option value="running">运行中</option>
-                                <option value="pending">等待中</option>
-                                <option value="stopped">已停止</option>
-                            </select>
+                            
+                            <div class="filter-bar">
+                                <div class="search-box">
+                                    <i class="search-icon icon icon-search"></i>
+                                    <input type="text" id="receive-task-search" placeholder="搜索任务名称...">
+                                </div>
+                                <select class="form-control" id="receive-status-filter" style="width: 150px;">
+                                    <option value="">全部状态</option>
+                                    <option value="running">运行中</option>
+                                    <option value="pending">等待中</option>
+                                    <option value="stopped">已停止</option>
+                                </select>
+                            </div>
+                            
+                            <div class="table-container">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>任务名称</th>
+                                            <th>外部数据源</th>
+                                            <th>目标模型</th>
+                                            <th>同步频率</th>
+                                            <th>状态</th>
+                                            <th>上次执行</th>
+                                            <th>操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="receive-tasks-table">
+                                        <!-- 动态填充 -->
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                         
-                        <div class="table-container">
-                            <table>
-                                <thead>
-                                    <tr>
-                                        <th>任务名称</th>
-                                        <th>数据源</th>
-                                        <th>目标模型</th>
-                                        <th>同步频率</th>
-                                        <th>状态</th>
-                                        <th>上次执行</th>
-                                        <th>操作</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="sync-tasks-table">
-                                    <!-- 动态填充 -->
-                                </tbody>
-                            </table>
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">接收数据源管理</h3>
+                                <button class="btn btn-primary" id="btn-add-receive-source">
+                                    <i class="icon icon-plus"></i> 新建接收数据源
+                                </button>
+                            </div>
+                            
+                            <div class="table-container">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>数据源名称</th>
+                                            <th>类型</th>
+                                            <th>连接信息</th>
+                                            <th>状态</th>
+                                            <th>创建时间</th>
+                                            <th>操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="receive-sources-table">
+                                        <!-- 动态填充 -->
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
                     
-                    <div class="card">
-                        <div class="card-header">
-                            <h3 class="card-title">数据源管理</h3>
-                            <button class="btn btn-primary" id="btn-add-data-source">
-                                <i class="icon icon-plus"></i> 新建数据源
-                            </button>
+                    <!-- 分发接口标签页内容 -->
+                    <div class="tab-content" id="tab-distribute">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">分发任务管理</h3>
+                                <div style="display: flex; gap: 10px;">
+                                    <span class="interface-type interface-type-distribute">分发接口</span>
+                                    <button class="btn btn-primary" id="btn-add-distribute-task">
+                                        <i class="icon icon-plus"></i> 新建分发任务
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="filter-bar">
+                                <div class="search-box">
+                                    <i class="search-icon icon icon-search"></i>
+                                    <input type="text" id="distribute-task-search" placeholder="搜索任务名称...">
+                                </div>
+                                <select class="form-control" id="distribute-status-filter" style="width: 150px;">
+                                    <option value="">全部状态</option>
+                                    <option value="running">运行中</option>
+                                    <option value="pending">等待中</option>
+                                    <option value="stopped">已停止</option>
+                                </select>
+                            </div>
+                            
+                            <div class="table-container">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>任务名称</th>
+                                            <th>源模型</th>
+                                            <th>目标系统</th>
+                                            <th>分发频率</th>
+                                            <th>状态</th>
+                                            <th>上次执行</th>
+                                            <th>操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="distribute-tasks-table">
+                                        <!-- 动态填充 -->
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                         
-                        <div class="table-container">
-                            <table>
-                                <thead>
-                                    <tr>
-                                        <th>数据源名称</th>
-                                        <th>类型</th>
-                                        <th>连接信息</th>
-                                        <th>状态</th>
-                                        <th>创建时间</th>
-                                        <th>操作</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="data-sources-table">
-                                    <!-- 动态填充 -->
-                                </tbody>
-                            </table>
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">分发目标管理</h3>
+                                <button class="btn btn-primary" id="btn-add-distribute-target">
+                                    <i class="icon icon-plus"></i> 新建分发目标
+                                </button>
+                            </div>
+                            
+                            <div class="table-container">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>目标系统名称</th>
+                                            <th>类型</th>
+                                            <th>连接信息</th>
+                                            <th>状态</th>
+                                            <th>创建时间</th>
+                                            <th>操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="distribute-targets-table">
+                                        <!-- 动态填充 -->
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -1001,6 +1241,14 @@
                     <div class="card">
                         <div class="card-header">
                             <h3 class="card-title">数据生命周期管理</h3>
+                            <div style="display: flex; gap: 10px; align-items: center;">
+                                <select class="form-control" id="lifecycle-create-model" style="width: 200px;">
+                                    <option value="">选择模型新建数据</option>
+                                </select>
+                                <button class="btn btn-primary" id="btn-create-data">
+                                    <i class="icon icon-plus"></i> 新建数据
+                                </button>
+                            </div>
                         </div>
                         
                         <div class="filter-bar">
@@ -1393,6 +1641,225 @@
         </div>
     </div>
     
+    <!-- 模态框：新建/编辑数据（数据生命周期管理） -->
+    <div class="modal modal-xl" id="data-edit-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="data-edit-modal-title">新建数据</h3>
+                <button class="modal-close" id="close-data-edit-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="data-edit-form">
+                    <input type="hidden" id="data-edit-id">
+                    <input type="hidden" id="data-edit-model-id">
+                    <div class="form-group">
+                        <label class="form-label">数据模型</label>
+                        <p id="data-edit-model-name" style="font-weight: 600; color: #2c3e50;"></p>
+                    </div>
+                    <div class="data-edit-form" id="data-edit-fields-container">
+                        <!-- 动态填充字段表单 -->
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="cancel-data-edit-btn">取消</button>
+                <button type="button" class="btn btn-primary" id="save-data-edit-btn">保存</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 模态框：新建/编辑接收任务 -->
+    <div class="modal" id="receive-task-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="receive-task-modal-title">新建接收任务</h3>
+                <button class="modal-close" id="close-receive-task-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="receive-task-form">
+                    <input type="hidden" id="receive-task-id">
+                    <div class="form-group">
+                        <label class="form-label" for="receive-task-name">任务名称 *</label>
+                        <input type="text" class="form-control" id="receive-task-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="receive-data-source">接收数据源 *</label>
+                        <select class="form-control" id="receive-data-source" required>
+                            <!-- 动态填充 -->
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="receive-target-model">目标模型 *</label>
+                        <select class="form-control" id="receive-target-model" required>
+                            <!-- 动态填充 -->
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="receive-frequency">接收频率 *</label>
+                        <select class="form-control" id="receive-frequency" required>
+                            <option value="manual">手动</option>
+                            <option value="hourly">每小时</option>
+                            <option value="daily">每天</option>
+                            <option value="weekly">每周</option>
+                            <option value="monthly">每月</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="receive-description">任务描述</label>
+                        <textarea class="form-control" id="receive-description" rows="3"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="cancel-receive-task-btn">取消</button>
+                <button type="button" class="btn btn-primary" id="save-receive-task-btn">保存</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 模态框：新建/编辑接收数据源 -->
+    <div class="modal" id="receive-source-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="receive-source-modal-title">新建接收数据源</h3>
+                <button class="modal-close" id="close-receive-source-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="receive-source-form">
+                    <input type="hidden" id="receive-source-id">
+                    <div class="form-group">
+                        <label class="form-label" for="receive-source-name">数据源名称 *</label>
+                        <input type="text" class="form-control" id="receive-source-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="receive-source-type">数据源类型 *</label>
+                        <select class="form-control" id="receive-source-type" required>
+                            <option value="mysql">MySQL</option>
+                            <option value="postgresql">PostgreSQL</option>
+                            <option value="oracle">Oracle</option>
+                            <option value="sqlserver">SQL Server</option>
+                            <option value="mongodb">MongoDB</option>
+                            <option value="api">REST API</option>
+                            <option value="csv">CSV文件</option>
+                            <option value="excel">Excel文件</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="receive-source-connection">连接信息 *</label>
+                        <textarea class="form-control" id="receive-source-connection" rows="3" placeholder="例如：host: localhost, port: 3306, database: mdm_db" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="receive-source-status">状态</label>
+                        <select class="form-control" id="receive-source-status">
+                            <option value="active">启用</option>
+                            <option value="inactive">停用</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="cancel-receive-source-btn">取消</button>
+                <button type="button" class="btn btn-primary" id="save-receive-source-btn">保存</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 模态框：新建/编辑分发任务 -->
+    <div class="modal" id="distribute-task-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="distribute-task-modal-title">新建分发任务</h3>
+                <button class="modal-close" id="close-distribute-task-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="distribute-task-form">
+                    <input type="hidden" id="distribute-task-id">
+                    <div class="form-group">
+                        <label class="form-label" for="distribute-task-name">任务名称 *</label>
+                        <input type="text" class="form-control" id="distribute-task-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="distribute-source-model">源数据模型 *</label>
+                        <select class="form-control" id="distribute-source-model" required>
+                            <!-- 动态填充 -->
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="distribute-target-system">目标系统 *</label>
+                        <select class="form-control" id="distribute-target-system" required>
+                            <!-- 动态填充 -->
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="distribute-frequency">分发频率 *</label>
+                        <select class="form-control" id="distribute-frequency" required>
+                            <option value="manual">手动</option>
+                            <option value="hourly">每小时</option>
+                            <option value="daily">每天</option>
+                            <option value="weekly">每周</option>
+                            <option value="monthly">每月</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="distribute-description">任务描述</label>
+                        <textarea class="form-control" id="distribute-description" rows="3"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="cancel-distribute-task-btn">取消</button>
+                <button type="button" class="btn btn-primary" id="save-distribute-task-btn">保存</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 模态框：新建/编辑分发目标 -->
+    <div class="modal" id="distribute-target-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="distribute-target-modal-title">新建分发目标</h3>
+                <button class="modal-close" id="close-distribute-target-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="distribute-target-form">
+                    <input type="hidden" id="distribute-target-id">
+                    <div class="form-group">
+                        <label class="form-label" for="distribute-target-name">目标系统名称 *</label>
+                        <input type="text" class="form-control" id="distribute-target-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="distribute-target-type">目标系统类型 *</label>
+                        <select class="form-control" id="distribute-target-type" required>
+                            <option value="mysql">MySQL</option>
+                            <option value="postgresql">PostgreSQL</option>
+                            <option value="oracle">Oracle</option>
+                            <option value="sqlserver">SQL Server</option>
+                            <option value="mongodb">MongoDB</option>
+                            <option value="api">REST API</option>
+                            <option value="csv">CSV文件</option>
+                            <option value="excel">Excel文件</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="distribute-target-connection">连接信息 *</label>
+                        <textarea class="form-control" id="distribute-target-connection" rows="3" placeholder="例如：host: localhost, port: 3306, database: target_db" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="distribute-target-status">状态</label>
+                        <select class="form-control" id="distribute-target-status">
+                            <option value="active">启用</option>
+                            <option value="inactive">停用</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="cancel-distribute-target-btn">取消</button>
+                <button type="button" class="btn btn-primary" id="save-distribute-target-btn">保存</button>
+            </div>
+        </div>
+    </div>
+    
     <script>
         // 全局数据存储
         const appData = {
@@ -1506,7 +1973,7 @@
                 }
             ],
             
-            // 同步任务
+            // 同步任务（兼容旧数据）
             syncTasks: [
                 {
                     id: 1,
@@ -1551,6 +2018,125 @@
                     status: 'stopped',
                     lastExecuted: '2023-06-25 14:00:00',
                     createdAt: '2023-06-22 16:45:00'
+                }
+            ],
+            
+            // 接收数据源（从外部系统接收数据）
+            receiveSources: [
+                {
+                    id: 1,
+                    name: 'ERP系统数据库',
+                    type: 'mysql',
+                    connection: 'host: 192.168.1.100, port: 3306, database: erp_db',
+                    status: 'active',
+                    createdAt: '2023-06-10 08:00:00'
+                },
+                {
+                    id: 2,
+                    name: 'CRM系统API',
+                    type: 'api',
+                    connection: 'url: https://api.crm.example.com, token: ******',
+                    status: 'active',
+                    createdAt: '2023-06-12 14:30:00'
+                },
+                {
+                    id: 3,
+                    name: 'HR系统数据库',
+                    type: 'oracle',
+                    connection: 'host: 192.168.1.101, port: 1521, service: hr_db',
+                    status: 'active',
+                    createdAt: '2023-06-15 09:45:00'
+                }
+            ],
+            
+            // 接收任务（从外部系统接收数据到MDM）
+            receiveTasks: [
+                {
+                    id: 1,
+                    name: 'ERP客户数据接收',
+                    sourceId: 1,
+                    targetModelId: 1,
+                    frequency: 'daily',
+                    description: '每天从ERP系统接收客户主数据',
+                    status: 'running',
+                    lastExecuted: '2023-07-01 02:00:00',
+                    createdAt: '2023-06-16 10:00:00'
+                },
+                {
+                    id: 2,
+                    name: 'CRM客户数据接收',
+                    sourceId: 2,
+                    targetModelId: 1,
+                    frequency: 'hourly',
+                    description: '每小时从CRM系统接收客户主数据',
+                    status: 'running',
+                    lastExecuted: '2023-07-01 08:00:00',
+                    createdAt: '2023-06-18 15:30:00'
+                },
+                {
+                    id: 3,
+                    name: 'HR员工数据接收',
+                    sourceId: 3,
+                    targetModelId: 4,
+                    frequency: 'daily',
+                    description: '每天从HR系统接收员工主数据',
+                    status: 'stopped',
+                    lastExecuted: '2023-06-30 02:00:00',
+                    createdAt: '2023-06-20 09:15:00'
+                }
+            ],
+            
+            // 分发目标（向外部系统分发数据）
+            distributeTargets: [
+                {
+                    id: 1,
+                    name: '电商平台API',
+                    type: 'api',
+                    connection: 'url: https://api.ecommerce.example.com, token: ******',
+                    status: 'active',
+                    createdAt: '2023-06-15 10:00:00'
+                },
+                {
+                    id: 2,
+                    name: 'BI系统数据库',
+                    type: 'postgresql',
+                    connection: 'host: 192.168.1.102, port: 5432, database: bi_db',
+                    status: 'active',
+                    createdAt: '2023-06-18 14:00:00'
+                },
+                {
+                    id: 3,
+                    name: '供应链系统',
+                    type: 'mysql',
+                    connection: 'host: 192.168.1.103, port: 3306, database: scm_db',
+                    status: 'inactive',
+                    createdAt: '2023-06-20 11:30:00'
+                }
+            ],
+            
+            // 分发任务（从MDM分发数据到外部系统）
+            distributeTasks: [
+                {
+                    id: 1,
+                    name: '产品数据分发到电商',
+                    sourceModelId: 2,
+                    targetId: 1,
+                    frequency: 'daily',
+                    description: '每天将产品主数据分发到电商平台',
+                    status: 'running',
+                    lastExecuted: '2023-07-01 03:00:00',
+                    createdAt: '2023-06-16 11:00:00'
+                },
+                {
+                    id: 2,
+                    name: '客户数据分发到BI',
+                    sourceModelId: 1,
+                    targetId: 2,
+                    frequency: 'hourly',
+                    description: '每小时将客户主数据分发到BI系统',
+                    status: 'running',
+                    lastExecuted: '2023-07-01 09:00:00',
+                    createdAt: '2023-06-18 15:00:00'
                 }
             ],
             
@@ -2010,21 +2596,23 @@
             document.getElementById('model-description').value = model.description;
             document.getElementById('model-status').value = model.status;
             
-            // 渲染字段
+            // 渲染字段 - 使用新的addFieldToForm函数
             const fieldsContainer = document.getElementById('fields-container');
-            fieldsContainer.innerHTML = model.fields.map((field, index) => `
-                <div class="field-item" data-index="${index}">
-                    <div class="field-info">
-                        <span class="field-name">${field.name}</span>
-                        <span class="field-type">${field.type}${field.required ? ' (必填)' : ''}</span>
-                    </div>
-                    <div class="field-actions">
-                        <button type="button" class="btn btn-danger btn-sm" onclick="removeField(${index})">
-                            <i class="icon icon-delete"></i>
-                        </button>
-                    </div>
-                </div>
-            `).join('');
+            fieldsContainer.innerHTML = '';
+            
+            model.fields.forEach(field => {
+                // 确保字段包含所有新属性
+                const fieldData = {
+                    name: field.name || '',
+                    type: field.type || '字符串',
+                    required: field.required || false,
+                    unique: field.unique || false,
+                    length: field.length || '',
+                    defaultValue: field.defaultValue || '',
+                    description: field.description || ''
+                };
+                addFieldToForm(fieldData);
+            });
             
             document.getElementById('model-modal').classList.add('active');
         }
@@ -2068,6 +2656,10 @@
                 const nameInput = item.querySelector('.field-name-input');
                 const typeSelect = item.querySelector('.field-type-select');
                 const requiredCheckbox = item.querySelector('.field-required-checkbox');
+                const uniqueCheckbox = item.querySelector('.field-unique-checkbox');
+                const lengthInput = item.querySelector('.field-length-input');
+                const defaultInput = item.querySelector('.field-default-input');
+                const descriptionInput = item.querySelector('.field-description-input');
                 
                 if (nameInput && typeSelect) {
                     const fieldName = nameInput.value.trim();
@@ -2075,16 +2667,15 @@
                         fields.push({
                             name: fieldName,
                             type: typeSelect.value,
-                            required: requiredCheckbox ? requiredCheckbox.checked : false
+                            required: requiredCheckbox ? requiredCheckbox.checked : false,
+                            unique: uniqueCheckbox ? uniqueCheckbox.checked : false,
+                            length: lengthInput ? lengthInput.value.trim() : '',
+                            defaultValue: defaultInput ? defaultInput.value.trim() : '',
+                            description: descriptionInput ? descriptionInput.value.trim() : ''
                         });
                     }
                 }
             });
-            
-            // 如果没有添加字段（显示模式），则添加默认字段
-            if (fields.length === 0 && fieldItems.length > 0) {
-                // 这是编辑模式，字段已经存在
-            }
             
             if (id) {
                 // 编辑现有模型
@@ -2107,8 +2698,8 @@
                     name,
                     description,
                     fields: fields.length > 0 ? fields : [
-                        { name: 'ID', type: '字符串', required: true },
-                        { name: '名称', type: '字符串', required: true }
+                        { name: 'ID', type: '字符串', required: true, unique: true, length: '50', defaultValue: '', description: '唯一标识符' },
+                        { name: '名称', type: '字符串', required: true, unique: false, length: '100', defaultValue: '', description: '名称字段' }
                     ],
                     status,
                     createdAt: new Date().toLocaleString('zh-CN')
@@ -2127,34 +2718,89 @@
         }
         
         // 添加字段到表单
-        function addFieldToForm() {
+        function addFieldToForm(fieldData = null) {
             const fieldsContainer = document.getElementById('fields-container');
             const index = fieldsContainer.children.length;
             
+            // 如果没有提供字段数据，使用默认值
+            const field = fieldData || {
+                name: '',
+                type: '字符串',
+                required: false,
+                length: '',
+                defaultValue: '',
+                unique: false,
+                description: ''
+            };
+            
             const fieldHtml = `
                 <div class="field-item" data-index="${index}">
-                    <div class="field-info" style="display: flex; gap: 10px; flex: 1; flex-wrap: wrap;">
-                        <input type="text" class="form-control field-name-input" placeholder="字段名称" style="flex: 1; min-width: 150px;">
-                        <select class="form-control field-type-select" style="width: 120px;">
-                            <option value="字符串">字符串</option>
-                            <option value="数值">数值</option>
-                            <option value="日期">日期</option>
-                            <option value="布尔">布尔</option>
-                            <option value="文本">文本</option>
-                        </select>
-                        <label style="display: flex; align-items: center; gap: 5px; white-space: nowrap;">
-                            <input type="checkbox" class="field-required-checkbox"> 必填
-                        </label>
+                    <div class="field-info" style="display: flex; gap: 10px; flex: 1; flex-wrap: wrap; align-items: flex-start;">
+                        <div style="display: flex; gap: 10px; flex-wrap: wrap; width: 100%; align-items: center;">
+                            <input type="text" class="form-control field-name-input" placeholder="字段名称" 
+                                style="flex: 1; min-width: 120px;" value="${field.name}">
+                            <select class="form-control field-type-select" style="width: 100px;">
+                                <option value="字符串" ${field.type === '字符串' ? 'selected' : ''}>字符串</option>
+                                <option value="数值" ${field.type === '数值' ? 'selected' : ''}>数值</option>
+                                <option value="整数" ${field.type === '整数' ? 'selected' : ''}>整数</option>
+                                <option value="日期" ${field.type === '日期' ? 'selected' : ''}>日期</option>
+                                <option value="日期时间" ${field.type === '日期时间' ? 'selected' : ''}>日期时间</option>
+                                <option value="布尔" ${field.type === '布尔' ? 'selected' : ''}>布尔</option>
+                                <option value="文本" ${field.type === '文本' ? 'selected' : ''}>文本</option>
+                            </select>
+                            <label style="display: flex; align-items: center; gap: 5px; white-space: nowrap;">
+                                <input type="checkbox" class="field-required-checkbox" ${field.required ? 'checked' : ''}> 必填
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 5px; white-space: nowrap;">
+                                <input type="checkbox" class="field-unique-checkbox" ${field.unique ? 'checked' : ''}> 唯一
+                            </label>
+                            <span class="toggle-advanced" onclick="toggleFieldAdvanced(${index})">
+                                ${fieldData ? '收起高级' : '展开高级'}
+                            </span>
+                        </div>
                     </div>
                     <div class="field-actions">
                         <button type="button" class="btn btn-danger btn-sm" onclick="removeField(${index})">
                             <i class="icon icon-delete"></i>
                         </button>
                     </div>
+                    <div class="field-advanced" id="field-advanced-${index}" style="display: ${fieldData ? 'block' : 'none'}; width: 100%;">
+                        <div class="field-advanced-row">
+                            <div class="field-advanced-group">
+                                <label>长度/精度</label>
+                                <input type="text" class="field-length-input" placeholder="如: 50, 10,2" value="${field.length || ''}">
+                            </div>
+                            <div class="field-advanced-group">
+                                <label>默认值</label>
+                                <input type="text" class="field-default-input" placeholder="默认值" value="${field.defaultValue || ''}">
+                            </div>
+                        </div>
+                        <div class="field-advanced-row">
+                            <div class="field-advanced-group" style="flex: 1; min-width: 200px;">
+                                <label>字段描述</label>
+                                <input type="text" class="field-description-input" placeholder="字段描述说明" 
+                                    style="width: 100%;" value="${field.description || ''}">
+                            </div>
+                        </div>
+                    </div>
                 </div>
             `;
             
             fieldsContainer.insertAdjacentHTML('beforeend', fieldHtml);
+        }
+        
+        // 切换字段高级属性显示
+        function toggleFieldAdvanced(index) {
+            const advancedDiv = document.getElementById(`field-advanced-${index}`);
+            const toggleSpan = advancedDiv.previousElementSibling.querySelector('.toggle-advanced');
+            
+            if (advancedDiv.style.display === 'none') {
+                advancedDiv.style.display = 'block';
+                toggleSpan.textContent = '收起高级';
+            } else {
+                advancedDiv.style.display = 'none';
+                toggleSpan.textContent = '展开高级';
+            }
         }
         
         // 移除字段
@@ -3329,15 +3975,1349 @@
             document.getElementById('role-modal').classList.remove('active');
         }
         
+        // ==================== 接收接口管理函数 ====================
+        
+        // 初始化接收接口
+        function initReceiveIntegration() {
+            renderReceiveTasksTable();
+            renderReceiveSourcesTable();
+            
+            // 填充下拉框
+            populateReceiveSelectOptions();
+            
+            // 绑定搜索和筛选事件
+            const searchInput = document.getElementById('receive-task-search');
+            const statusFilter = document.getElementById('receive-status-filter');
+            if (searchInput) {
+                searchInput.addEventListener('input', renderReceiveTasksTable);
+            }
+            if (statusFilter) {
+                statusFilter.addEventListener('change', renderReceiveTasksTable);
+            }
+            
+            // 绑定按钮事件
+            const addTaskBtn = document.getElementById('btn-add-receive-task');
+            const addSourceBtn = document.getElementById('btn-add-receive-source');
+            if (addTaskBtn) {
+                addTaskBtn.addEventListener('click', openAddReceiveTaskModal);
+            }
+            if (addSourceBtn) {
+                addSourceBtn.addEventListener('click', openAddReceiveSourceModal);
+            }
+            
+            // 绑定模态框按钮事件
+            const saveTaskBtn = document.getElementById('save-receive-task-btn');
+            const cancelTaskBtn = document.getElementById('cancel-receive-task-btn');
+            const saveSourceBtn = document.getElementById('save-receive-source-btn');
+            const cancelSourceBtn = document.getElementById('cancel-receive-source-btn');
+            if (saveTaskBtn) {
+                saveTaskBtn.addEventListener('click', saveReceiveTask);
+            }
+            if (cancelTaskBtn) {
+                cancelTaskBtn.addEventListener('click', closeReceiveTaskModal);
+            }
+            if (saveSourceBtn) {
+                saveSourceBtn.addEventListener('click', saveReceiveSource);
+            }
+            if (cancelSourceBtn) {
+                cancelSourceBtn.addEventListener('click', closeReceiveSourceModal);
+            }
+        }
+        
+        // 填充接收接口下拉框选项
+        function populateReceiveSelectOptions() {
+            // 填充接收数据源下拉框
+            const dataSourceSelect = document.getElementById('receive-data-source');
+            if (dataSourceSelect) {
+                dataSourceSelect.innerHTML = '<option value="">请选择接收数据源</option>' + 
+                    appData.receiveSources.map(ds => `<option value="${ds.id}">${ds.name}</option>`).join('');
+            }
+            
+            // 填充目标模型下拉框
+            const targetModelSelect = document.getElementById('receive-target-model');
+            if (targetModelSelect) {
+                targetModelSelect.innerHTML = '<option value="">请选择目标模型</option>' + 
+                    appData.models.filter(m => m.status === 'active').map(m => `<option value="${m.id}">${m.name}</option>`).join('');
+            }
+        }
+        
+        // 渲染接收任务表格
+        function renderReceiveTasksTable() {
+            const tableBody = document.getElementById('receive-tasks-table');
+            if (!tableBody) return;
+            
+            const searchInput = document.getElementById('receive-task-search');
+            const statusFilter = document.getElementById('receive-status-filter');
+            
+            const searchTerm = searchInput ? searchInput.value.toLowerCase() : '';
+            const statusValue = statusFilter ? statusFilter.value : '';
+            
+            let filteredTasks = [...appData.receiveTasks];
+            
+            // 应用搜索过滤
+            if (searchTerm) {
+                filteredTasks = filteredTasks.filter(task => 
+                    task.name.toLowerCase().includes(searchTerm) ||
+                    (task.description && task.description.toLowerCase().includes(searchTerm))
+                );
+            }
+            
+            // 应用状态过滤
+            if (statusValue) {
+                filteredTasks = filteredTasks.filter(task => task.status === statusValue);
+            }
+            
+            if (filteredTasks.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="text-center">
+                            <div class="empty-state">
+                                <i class="icon icon-integration"></i>
+                                <p>暂无接收任务</p>
+                                <button class="btn btn-primary" onclick="openAddReceiveTaskModal()">
+                                    <i class="icon icon-plus"></i> 新建接收任务
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            const frequencyMap = {
+                'manual': '手动',
+                'hourly': '每小时',
+                'daily': '每天',
+                'weekly': '每周',
+                'monthly': '每月'
+            };
+            
+            tableBody.innerHTML = filteredTasks.map(task => {
+                const source = appData.receiveSources.find(s => s.id === task.sourceId);
+                const targetModel = appData.models.find(m => m.id === task.targetModelId);
+                
+                return `
+                    <tr>
+                        <td>${task.name}</td>
+                        <td>${source ? source.name : '未知'}</td>
+                        <td>${targetModel ? targetModel.name : '未知'}</td>
+                        <td>${frequencyMap[task.frequency] || task.frequency}</td>
+                        <td><span class="status ${getStatusClass(task.status)}">${getStatusText(task.status)}</span></td>
+                        <td>${task.lastExecuted}</td>
+                        <td>
+                            <div class="action-buttons">
+                                ${task.status !== 'running' ? `
+                                    <button class="btn btn-success btn-sm" onclick="startReceiveTask(${task.id})" title="启动">
+                                        <i class="icon icon-sync"></i>
+                                    </button>
+                                ` : `
+                                    <button class="btn btn-warning btn-sm" onclick="stopReceiveTask(${task.id})" title="停止">
+                                        <i class="icon icon-stop"></i>
+                                    </button>
+                                `}
+                                <button class="btn btn-primary btn-sm" onclick="editReceiveTask(${task.id})" title="编辑">
+                                    <i class="icon icon-edit"></i>
+                                </button>
+                                <button class="btn btn-danger btn-sm" onclick="deleteReceiveTask(${task.id})" title="删除">
+                                    <i class="icon icon-delete"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+        
+        // 渲染接收数据源表格
+        function renderReceiveSourcesTable() {
+            const tableBody = document.getElementById('receive-sources-table');
+            if (!tableBody) return;
+            
+            if (appData.receiveSources.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="text-center">
+                            <div class="empty-state">
+                                <i class="icon icon-integration"></i>
+                                <p>暂无接收数据源</p>
+                                <button class="btn btn-primary" onclick="openAddReceiveSourceModal()">
+                                    <i class="icon icon-plus"></i> 新建接收数据源
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            const typeMap = {
+                'mysql': 'MySQL',
+                'postgresql': 'PostgreSQL',
+                'oracle': 'Oracle',
+                'sqlserver': 'SQL Server',
+                'mongodb': 'MongoDB',
+                'api': 'REST API',
+                'csv': 'CSV文件',
+                'excel': 'Excel文件'
+            };
+            
+            tableBody.innerHTML = appData.receiveSources.map(source => `
+                <tr>
+                    <td>${source.name}</td>
+                    <td>${typeMap[source.type] || source.type}</td>
+                    <td>${source.connection}</td>
+                    <td><span class="status ${getStatusClass(source.status)}">${getStatusText(source.status)}</span></td>
+                    <td>${source.createdAt}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-primary btn-sm" onclick="editReceiveSource(${source.id})">
+                                <i class="icon icon-edit"></i>
+                            </button>
+                            <button class="btn btn-danger btn-sm" onclick="deleteReceiveSource(${source.id})">
+                                <i class="icon icon-delete"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        // 打开新建接收任务模态框
+        function openAddReceiveTaskModal() {
+            document.getElementById('receive-task-modal-title').textContent = '新建接收任务';
+            document.getElementById('receive-task-id').value = '';
+            document.getElementById('receive-task-name').value = '';
+            document.getElementById('receive-data-source').value = '';
+            document.getElementById('receive-target-model').value = '';
+            document.getElementById('receive-frequency').value = 'manual';
+            document.getElementById('receive-description').value = '';
+            
+            populateReceiveSelectOptions();
+            document.getElementById('receive-task-modal').classList.add('active');
+        }
+        
+        // 编辑接收任务
+        function editReceiveTask(id) {
+            const task = appData.receiveTasks.find(t => t.id === id);
+            if (!task) return;
+            
+            document.getElementById('receive-task-modal-title').textContent = '编辑接收任务';
+            document.getElementById('receive-task-id').value = task.id;
+            document.getElementById('receive-task-name').value = task.name;
+            document.getElementById('receive-data-source').value = task.sourceId;
+            document.getElementById('receive-target-model').value = task.targetModelId;
+            document.getElementById('receive-frequency').value = task.frequency;
+            document.getElementById('receive-description').value = task.description || '';
+            
+            populateReceiveSelectOptions();
+            document.getElementById('receive-task-modal').classList.add('active');
+        }
+        
+        // 启动接收任务
+        function startReceiveTask(id) {
+            const task = appData.receiveTasks.find(t => t.id === id);
+            if (task) {
+                task.status = 'running';
+                task.lastExecuted = new Date().toLocaleString('zh-CN');
+                renderReceiveTasksTable();
+                alert(`接收任务"${task.name}"已启动`);
+            }
+        }
+        
+        // 停止接收任务
+        function stopReceiveTask(id) {
+            const task = appData.receiveTasks.find(t => t.id === id);
+            if (task) {
+                task.status = 'stopped';
+                renderReceiveTasksTable();
+                alert(`接收任务"${task.name}"已停止`);
+            }
+        }
+        
+        // 删除接收任务
+        function deleteReceiveTask(id) {
+            if (confirm('确定要删除这个接收任务吗？此操作不可恢复。')) {
+                appData.receiveTasks = appData.receiveTasks.filter(t => t.id !== id);
+                renderReceiveTasksTable();
+                alert('接收任务已删除');
+            }
+        }
+        
+        // 保存接收任务
+        function saveReceiveTask() {
+            const id = document.getElementById('receive-task-id').value;
+            const name = document.getElementById('receive-task-name').value.trim();
+            const sourceId = parseInt(document.getElementById('receive-data-source').value);
+            const targetModelId = parseInt(document.getElementById('receive-target-model').value);
+            const frequency = document.getElementById('receive-frequency').value;
+            const description = document.getElementById('receive-description').value.trim();
+            
+            // 验证必填字段
+            if (!name) {
+                alert('请输入任务名称');
+                return;
+            }
+            if (!sourceId) {
+                alert('请选择接收数据源');
+                return;
+            }
+            if (!targetModelId) {
+                alert('请选择目标模型');
+                return;
+            }
+            
+            // 检查名称是否重复
+            const existingTask = appData.receiveTasks.find(t => t.name === name && t.id !== parseInt(id));
+            if (existingTask) {
+                alert('任务名称已存在，请使用其他名称');
+                return;
+            }
+            
+            if (id) {
+                // 编辑现有任务
+                const taskIndex = appData.receiveTasks.findIndex(t => t.id === parseInt(id));
+                if (taskIndex !== -1) {
+                    appData.receiveTasks[taskIndex] = {
+                        ...appData.receiveTasks[taskIndex],
+                        name,
+                        sourceId,
+                        targetModelId,
+                        frequency,
+                        description
+                    };
+                    alert('接收任务已更新');
+                }
+            } else {
+                // 创建新任务
+                const newId = appData.receiveTasks.length > 0 ? Math.max(...appData.receiveTasks.map(t => t.id)) + 1 : 1;
+                appData.receiveTasks.push({
+                    id: newId,
+                    name,
+                    sourceId,
+                    targetModelId,
+                    frequency,
+                    description,
+                    status: 'stopped',
+                    lastExecuted: '从未执行',
+                    createdAt: new Date().toLocaleString('zh-CN')
+                });
+                alert('接收任务已创建');
+            }
+            
+            closeReceiveTaskModal();
+            renderReceiveTasksTable();
+        }
+        
+        // 关闭接收任务模态框
+        function closeReceiveTaskModal() {
+            document.getElementById('receive-task-modal').classList.remove('active');
+        }
+        
+        // 打开新建接收数据源模态框
+        function openAddReceiveSourceModal() {
+            document.getElementById('receive-source-modal-title').textContent = '新建接收数据源';
+            document.getElementById('receive-source-id').value = '';
+            document.getElementById('receive-source-name').value = '';
+            document.getElementById('receive-source-type').value = 'mysql';
+            document.getElementById('receive-source-connection').value = '';
+            document.getElementById('receive-source-status').value = 'active';
+            
+            document.getElementById('receive-source-modal').classList.add('active');
+        }
+        
+        // 编辑接收数据源
+        function editReceiveSource(id) {
+            const source = appData.receiveSources.find(s => s.id === id);
+            if (!source) return;
+            
+            document.getElementById('receive-source-modal-title').textContent = '编辑接收数据源';
+            document.getElementById('receive-source-id').value = source.id;
+            document.getElementById('receive-source-name').value = source.name;
+            document.getElementById('receive-source-type').value = source.type;
+            document.getElementById('receive-source-connection').value = source.connection;
+            document.getElementById('receive-source-status').value = source.status;
+            
+            document.getElementById('receive-source-modal').classList.add('active');
+        }
+        
+        // 删除接收数据源
+        function deleteReceiveSource(id) {
+            // 检查是否有接收任务使用此数据源
+            const usingTasks = appData.receiveTasks.filter(t => t.sourceId === id);
+            if (usingTasks.length > 0) {
+                alert(`此数据源被 ${usingTasks.length} 个接收任务使用，无法删除`);
+                return;
+            }
+            
+            if (confirm('确定要删除这个接收数据源吗？此操作不可恢复。')) {
+                appData.receiveSources = appData.receiveSources.filter(s => s.id !== id);
+                renderReceiveSourcesTable();
+                populateReceiveSelectOptions();
+                alert('接收数据源已删除');
+            }
+        }
+        
+        // 保存接收数据源
+        function saveReceiveSource() {
+            const id = document.getElementById('receive-source-id').value;
+            const name = document.getElementById('receive-source-name').value.trim();
+            const type = document.getElementById('receive-source-type').value;
+            const connection = document.getElementById('receive-source-connection').value.trim();
+            const status = document.getElementById('receive-source-status').value;
+            
+            // 验证必填字段
+            if (!name) {
+                alert('请输入数据源名称');
+                return;
+            }
+            if (!connection) {
+                alert('请输入连接信息');
+                return;
+            }
+            
+            // 检查名称是否重复
+            const existingSource = appData.receiveSources.find(s => s.name === name && s.id !== parseInt(id));
+            if (existingSource) {
+                alert('数据源名称已存在，请使用其他名称');
+                return;
+            }
+            
+            if (id) {
+                // 编辑现有数据源
+                const sourceIndex = appData.receiveSources.findIndex(s => s.id === parseInt(id));
+                if (sourceIndex !== -1) {
+                    appData.receiveSources[sourceIndex] = {
+                        ...appData.receiveSources[sourceIndex],
+                        name,
+                        type,
+                        connection,
+                        status
+                    };
+                    alert('接收数据源已更新');
+                }
+            } else {
+                // 创建新数据源
+                const newId = appData.receiveSources.length > 0 ? Math.max(...appData.receiveSources.map(s => s.id)) + 1 : 1;
+                appData.receiveSources.push({
+                    id: newId,
+                    name,
+                    type,
+                    connection,
+                    status,
+                    createdAt: new Date().toLocaleString('zh-CN')
+                });
+                alert('接收数据源已创建');
+            }
+            
+            closeReceiveSourceModal();
+            renderReceiveSourcesTable();
+            populateReceiveSelectOptions();
+        }
+        
+        // 关闭接收数据源模态框
+        function closeReceiveSourceModal() {
+            document.getElementById('receive-source-modal').classList.remove('active');
+        }
+        
+        // ==================== 分发接口管理函数 ====================
+        
+        // 初始化分发接口
+        function initDistributeIntegration() {
+            renderDistributeTasksTable();
+            renderDistributeTargetsTable();
+            
+            // 填充下拉框
+            populateDistributeSelectOptions();
+            
+            // 绑定搜索和筛选事件
+            const searchInput = document.getElementById('distribute-task-search');
+            const statusFilter = document.getElementById('distribute-status-filter');
+            if (searchInput) {
+                searchInput.addEventListener('input', renderDistributeTasksTable);
+            }
+            if (statusFilter) {
+                statusFilter.addEventListener('change', renderDistributeTasksTable);
+            }
+            
+            // 绑定按钮事件
+            const addTaskBtn = document.getElementById('btn-add-distribute-task');
+            const addTargetBtn = document.getElementById('btn-add-distribute-target');
+            if (addTaskBtn) {
+                addTaskBtn.addEventListener('click', openAddDistributeTaskModal);
+            }
+            if (addTargetBtn) {
+                addTargetBtn.addEventListener('click', openAddDistributeTargetModal);
+            }
+            
+            // 绑定模态框按钮事件
+            const saveTaskBtn = document.getElementById('save-distribute-task-btn');
+            const cancelTaskBtn = document.getElementById('cancel-distribute-task-btn');
+            const saveTargetBtn = document.getElementById('save-distribute-target-btn');
+            const cancelTargetBtn = document.getElementById('cancel-distribute-target-btn');
+            if (saveTaskBtn) {
+                saveTaskBtn.addEventListener('click', saveDistributeTask);
+            }
+            if (cancelTaskBtn) {
+                cancelTaskBtn.addEventListener('click', closeDistributeTaskModal);
+            }
+            if (saveTargetBtn) {
+                saveTargetBtn.addEventListener('click', saveDistributeTarget);
+            }
+            if (cancelTargetBtn) {
+                cancelTargetBtn.addEventListener('click', closeDistributeTargetModal);
+            }
+        }
+        
+        // 填充分发接口下拉框选项
+        function populateDistributeSelectOptions() {
+            // 填充源模型下拉框
+            const sourceModelSelect = document.getElementById('distribute-source-model');
+            if (sourceModelSelect) {
+                sourceModelSelect.innerHTML = '<option value="">请选择源数据模型</option>' + 
+                    appData.models.filter(m => m.status === 'active').map(m => `<option value="${m.id}">${m.name}</option>`).join('');
+            }
+            
+            // 填充目标系统下拉框
+            const targetSystemSelect = document.getElementById('distribute-target-system');
+            if (targetSystemSelect) {
+                targetSystemSelect.innerHTML = '<option value="">请选择目标系统</option>' + 
+                    appData.distributeTargets.map(t => `<option value="${t.id}">${t.name}</option>`).join('');
+            }
+        }
+        
+        // 渲染分发任务表格
+        function renderDistributeTasksTable() {
+            const tableBody = document.getElementById('distribute-tasks-table');
+            if (!tableBody) return;
+            
+            const searchInput = document.getElementById('distribute-task-search');
+            const statusFilter = document.getElementById('distribute-status-filter');
+            
+            const searchTerm = searchInput ? searchInput.value.toLowerCase() : '';
+            const statusValue = statusFilter ? statusFilter.value : '';
+            
+            let filteredTasks = [...appData.distributeTasks];
+            
+            // 应用搜索过滤
+            if (searchTerm) {
+                filteredTasks = filteredTasks.filter(task => 
+                    task.name.toLowerCase().includes(searchTerm) ||
+                    (task.description && task.description.toLowerCase().includes(searchTerm))
+                );
+            }
+            
+            // 应用状态过滤
+            if (statusValue) {
+                filteredTasks = filteredTasks.filter(task => task.status === statusValue);
+            }
+            
+            if (filteredTasks.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="text-center">
+                            <div class="empty-state">
+                                <i class="icon icon-integration"></i>
+                                <p>暂无分发任务</p>
+                                <button class="btn btn-primary" onclick="openAddDistributeTaskModal()">
+                                    <i class="icon icon-plus"></i> 新建分发任务
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            const frequencyMap = {
+                'manual': '手动',
+                'hourly': '每小时',
+                'daily': '每天',
+                'weekly': '每周',
+                'monthly': '每月'
+            };
+            
+            tableBody.innerHTML = filteredTasks.map(task => {
+                const sourceModel = appData.models.find(m => m.id === task.sourceModelId);
+                const target = appData.distributeTargets.find(t => t.id === task.targetId);
+                
+                return `
+                    <tr>
+                        <td>${task.name}</td>
+                        <td>${sourceModel ? sourceModel.name : '未知'}</td>
+                        <td>${target ? target.name : '未知'}</td>
+                        <td>${frequencyMap[task.frequency] || task.frequency}</td>
+                        <td><span class="status ${getStatusClass(task.status)}">${getStatusText(task.status)}</span></td>
+                        <td>${task.lastExecuted}</td>
+                        <td>
+                            <div class="action-buttons">
+                                ${task.status !== 'running' ? `
+                                    <button class="btn btn-success btn-sm" onclick="startDistributeTask(${task.id})" title="启动">
+                                        <i class="icon icon-sync"></i>
+                                    </button>
+                                ` : `
+                                    <button class="btn btn-warning btn-sm" onclick="stopDistributeTask(${task.id})" title="停止">
+                                        <i class="icon icon-stop"></i>
+                                    </button>
+                                `}
+                                <button class="btn btn-primary btn-sm" onclick="editDistributeTask(${task.id})" title="编辑">
+                                    <i class="icon icon-edit"></i>
+                                </button>
+                                <button class="btn btn-danger btn-sm" onclick="deleteDistributeTask(${task.id})" title="删除">
+                                    <i class="icon icon-delete"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+        
+        // 渲染分发目标表格
+        function renderDistributeTargetsTable() {
+            const tableBody = document.getElementById('distribute-targets-table');
+            if (!tableBody) return;
+            
+            if (appData.distributeTargets.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="text-center">
+                            <div class="empty-state">
+                                <i class="icon icon-integration"></i>
+                                <p>暂无分发目标</p>
+                                <button class="btn btn-primary" onclick="openAddDistributeTargetModal()">
+                                    <i class="icon icon-plus"></i> 新建分发目标
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            const typeMap = {
+                'mysql': 'MySQL',
+                'postgresql': 'PostgreSQL',
+                'oracle': 'Oracle',
+                'sqlserver': 'SQL Server',
+                'mongodb': 'MongoDB',
+                'api': 'REST API',
+                'csv': 'CSV文件',
+                'excel': 'Excel文件'
+            };
+            
+            tableBody.innerHTML = appData.distributeTargets.map(target => `
+                <tr>
+                    <td>${target.name}</td>
+                    <td>${typeMap[target.type] || target.type}</td>
+                    <td>${target.connection}</td>
+                    <td><span class="status ${getStatusClass(target.status)}">${getStatusText(target.status)}</span></td>
+                    <td>${target.createdAt}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-primary btn-sm" onclick="editDistributeTarget(${target.id})">
+                                <i class="icon icon-edit"></i>
+                            </button>
+                            <button class="btn btn-danger btn-sm" onclick="deleteDistributeTarget(${target.id})">
+                                <i class="icon icon-delete"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        // 打开新建分发任务模态框
+        function openAddDistributeTaskModal() {
+            document.getElementById('distribute-task-modal-title').textContent = '新建分发任务';
+            document.getElementById('distribute-task-id').value = '';
+            document.getElementById('distribute-task-name').value = '';
+            document.getElementById('distribute-source-model').value = '';
+            document.getElementById('distribute-target-system').value = '';
+            document.getElementById('distribute-frequency').value = 'manual';
+            document.getElementById('distribute-description').value = '';
+            
+            populateDistributeSelectOptions();
+            document.getElementById('distribute-task-modal').classList.add('active');
+        }
+        
+        // 编辑分发任务
+        function editDistributeTask(id) {
+            const task = appData.distributeTasks.find(t => t.id === id);
+            if (!task) return;
+            
+            document.getElementById('distribute-task-modal-title').textContent = '编辑分发任务';
+            document.getElementById('distribute-task-id').value = task.id;
+            document.getElementById('distribute-task-name').value = task.name;
+            document.getElementById('distribute-source-model').value = task.sourceModelId;
+            document.getElementById('distribute-target-system').value = task.targetId;
+            document.getElementById('distribute-frequency').value = task.frequency;
+            document.getElementById('distribute-description').value = task.description || '';
+            
+            populateDistributeSelectOptions();
+            document.getElementById('distribute-task-modal').classList.add('active');
+        }
+        
+        // 启动分发任务
+        function startDistributeTask(id) {
+            const task = appData.distributeTasks.find(t => t.id === id);
+            if (task) {
+                task.status = 'running';
+                task.lastExecuted = new Date().toLocaleString('zh-CN');
+                renderDistributeTasksTable();
+                alert(`分发任务"${task.name}"已启动`);
+            }
+        }
+        
+        // 停止分发任务
+        function stopDistributeTask(id) {
+            const task = appData.distributeTasks.find(t => t.id === id);
+            if (task) {
+                task.status = 'stopped';
+                renderDistributeTasksTable();
+                alert(`分发任务"${task.name}"已停止`);
+            }
+        }
+        
+        // 删除分发任务
+        function deleteDistributeTask(id) {
+            if (confirm('确定要删除这个分发任务吗？此操作不可恢复。')) {
+                appData.distributeTasks = appData.distributeTasks.filter(t => t.id !== id);
+                renderDistributeTasksTable();
+                alert('分发任务已删除');
+            }
+        }
+        
+        // 保存分发任务
+        function saveDistributeTask() {
+            const id = document.getElementById('distribute-task-id').value;
+            const name = document.getElementById('distribute-task-name').value.trim();
+            const sourceModelId = parseInt(document.getElementById('distribute-source-model').value);
+            const targetId = parseInt(document.getElementById('distribute-target-system').value);
+            const frequency = document.getElementById('distribute-frequency').value;
+            const description = document.getElementById('distribute-description').value.trim();
+            
+            // 验证必填字段
+            if (!name) {
+                alert('请输入任务名称');
+                return;
+            }
+            if (!sourceModelId) {
+                alert('请选择源数据模型');
+                return;
+            }
+            if (!targetId) {
+                alert('请选择目标系统');
+                return;
+            }
+            
+            // 检查名称是否重复
+            const existingTask = appData.distributeTasks.find(t => t.name === name && t.id !== parseInt(id));
+            if (existingTask) {
+                alert('任务名称已存在，请使用其他名称');
+                return;
+            }
+            
+            if (id) {
+                // 编辑现有任务
+                const taskIndex = appData.distributeTasks.findIndex(t => t.id === parseInt(id));
+                if (taskIndex !== -1) {
+                    appData.distributeTasks[taskIndex] = {
+                        ...appData.distributeTasks[taskIndex],
+                        name,
+                        sourceModelId,
+                        targetId,
+                        frequency,
+                        description
+                    };
+                    alert('分发任务已更新');
+                }
+            } else {
+                // 创建新任务
+                const newId = appData.distributeTasks.length > 0 ? Math.max(...appData.distributeTasks.map(t => t.id)) + 1 : 1;
+                appData.distributeTasks.push({
+                    id: newId,
+                    name,
+                    sourceModelId,
+                    targetId,
+                    frequency,
+                    description,
+                    status: 'stopped',
+                    lastExecuted: '从未执行',
+                    createdAt: new Date().toLocaleString('zh-CN')
+                });
+                alert('分发任务已创建');
+            }
+            
+            closeDistributeTaskModal();
+            renderDistributeTasksTable();
+        }
+        
+        // 关闭分发任务模态框
+        function closeDistributeTaskModal() {
+            document.getElementById('distribute-task-modal').classList.remove('active');
+        }
+        
+        // 打开新建分发目标模态框
+        function openAddDistributeTargetModal() {
+            document.getElementById('distribute-target-modal-title').textContent = '新建分发目标';
+            document.getElementById('distribute-target-id').value = '';
+            document.getElementById('distribute-target-name').value = '';
+            document.getElementById('distribute-target-type').value = 'mysql';
+            document.getElementById('distribute-target-connection').value = '';
+            document.getElementById('distribute-target-status').value = 'active';
+            
+            document.getElementById('distribute-target-modal').classList.add('active');
+        }
+        
+        // 编辑分发目标
+        function editDistributeTarget(id) {
+            const target = appData.distributeTargets.find(t => t.id === id);
+            if (!target) return;
+            
+            document.getElementById('distribute-target-modal-title').textContent = '编辑分发目标';
+            document.getElementById('distribute-target-id').value = target.id;
+            document.getElementById('distribute-target-name').value = target.name;
+            document.getElementById('distribute-target-type').value = target.type;
+            document.getElementById('distribute-target-connection').value = target.connection;
+            document.getElementById('distribute-target-status').value = target.status;
+            
+            document.getElementById('distribute-target-modal').classList.add('active');
+        }
+        
+        // 删除分发目标
+        function deleteDistributeTarget(id) {
+            // 检查是否有分发任务使用此目标
+            const usingTasks = appData.distributeTasks.filter(t => t.targetId === id);
+            if (usingTasks.length > 0) {
+                alert(`此目标被 ${usingTasks.length} 个分发任务使用，无法删除`);
+                return;
+            }
+            
+            if (confirm('确定要删除这个分发目标吗？此操作不可恢复。')) {
+                appData.distributeTargets = appData.distributeTargets.filter(t => t.id !== id);
+                renderDistributeTargetsTable();
+                populateDistributeSelectOptions();
+                alert('分发目标已删除');
+            }
+        }
+        
+        // 保存分发目标
+        function saveDistributeTarget() {
+            const id = document.getElementById('distribute-target-id').value;
+            const name = document.getElementById('distribute-target-name').value.trim();
+            const type = document.getElementById('distribute-target-type').value;
+            const connection = document.getElementById('distribute-target-connection').value.trim();
+            const status = document.getElementById('distribute-target-status').value;
+            
+            // 验证必填字段
+            if (!name) {
+                alert('请输入目标系统名称');
+                return;
+            }
+            if (!connection) {
+                alert('请输入连接信息');
+                return;
+            }
+            
+            // 检查名称是否重复
+            const existingTarget = appData.distributeTargets.find(t => t.name === name && t.id !== parseInt(id));
+            if (existingTarget) {
+                alert('目标系统名称已存在，请使用其他名称');
+                return;
+            }
+            
+            if (id) {
+                // 编辑现有目标
+                const targetIndex = appData.distributeTargets.findIndex(t => t.id === parseInt(id));
+                if (targetIndex !== -1) {
+                    appData.distributeTargets[targetIndex] = {
+                        ...appData.distributeTargets[targetIndex],
+                        name,
+                        type,
+                        connection,
+                        status
+                    };
+                    alert('分发目标已更新');
+                }
+            } else {
+                // 创建新目标
+                const newId = appData.distributeTargets.length > 0 ? Math.max(...appData.distributeTargets.map(t => t.id)) + 1 : 1;
+                appData.distributeTargets.push({
+                    id: newId,
+                    name,
+                    type,
+                    connection,
+                    status,
+                    createdAt: new Date().toLocaleString('zh-CN')
+                });
+                alert('分发目标已创建');
+            }
+            
+            closeDistributeTargetModal();
+            renderDistributeTargetsTable();
+            populateDistributeSelectOptions();
+        }
+        
+        // 关闭分发目标模态框
+        function closeDistributeTargetModal() {
+            document.getElementById('distribute-target-modal').classList.remove('active');
+        }
+        
+        // ==================== 数据生命周期管理增强函数 ====================
+        
+        // 初始化数据生命周期管理增强功能
+        function initEnhancedLifecycle() {
+            // 填充新建数据的模型下拉框
+            populateLifecycleCreateModelSelect();
+            
+            // 绑定新建数据按钮事件
+            const createDataBtn = document.getElementById('btn-create-data');
+            if (createDataBtn) {
+                createDataBtn.addEventListener('click', openCreateDataModal);
+            }
+            
+            // 绑定模态框按钮事件
+            const saveDataBtn = document.getElementById('save-data-edit-btn');
+            const cancelDataBtn = document.getElementById('cancel-data-edit-btn');
+            if (saveDataBtn) {
+                saveDataBtn.addEventListener('click', saveDataEdit);
+            }
+            if (cancelDataBtn) {
+                cancelDataBtn.addEventListener('click', closeDataEditModal);
+            }
+        }
+        
+        // 填充新建数据的模型下拉框
+        function populateLifecycleCreateModelSelect() {
+            const modelSelect = document.getElementById('lifecycle-create-model');
+            if (modelSelect) {
+                modelSelect.innerHTML = '<option value="">选择模型新建数据</option>' + 
+                    appData.models.filter(m => m.status === 'active').map(m => `<option value="${m.id}">${m.name}</option>`).join('');
+            }
+        }
+        
+        // 打开新建数据模态框
+        function openCreateDataModal() {
+            const modelSelect = document.getElementById('lifecycle-create-model');
+            const modelId = parseInt(modelSelect.value);
+            
+            if (!modelId) {
+                alert('请先选择要新建数据的模型');
+                return;
+            }
+            
+            const model = appData.models.find(m => m.id === modelId);
+            if (!model) return;
+            
+            document.getElementById('data-edit-modal-title').textContent = `新建数据 - ${model.name}`;
+            document.getElementById('data-edit-id').value = '';
+            document.getElementById('data-edit-model-id').value = model.id;
+            document.getElementById('data-edit-model-name').textContent = model.name;
+            
+            // 生成字段表单
+            generateDataEditForm(model);
+            
+            document.getElementById('data-edit-modal').classList.add('active');
+        }
+        
+        // 打开编辑数据模态框
+        function openEditDataModal(recordId) {
+            const record = appData.lifecycleRecords.find(r => r.id === recordId);
+            if (!record) return;
+            
+            // 只能编辑草稿状态的数据
+            if (record.status !== 'draft') {
+                alert('只能编辑草稿状态的数据');
+                return;
+            }
+            
+            const model = appData.models.find(m => m.id === record.modelId);
+            if (!model) return;
+            
+            document.getElementById('data-edit-modal-title').textContent = `编辑数据 - ${model.name}`;
+            document.getElementById('data-edit-id').value = record.id;
+            document.getElementById('data-edit-model-id').value = model.id;
+            document.getElementById('data-edit-model-name').textContent = model.name;
+            
+            // 生成字段表单并填充数据
+            generateDataEditForm(model, record);
+            
+            document.getElementById('data-edit-modal').classList.add('active');
+        }
+        
+        // 生成数据编辑表单
+        function generateDataEditForm(model, record = null) {
+            const container = document.getElementById('data-edit-fields-container');
+            if (!container) return;
+            
+            // 解析记录数据（如果是编辑模式）
+            let recordData = {};
+            if (record && record.content) {
+                // 简单解析：假设格式为 "字段1: 值1, 字段2: 值2"
+                const pairs = record.content.split(', ');
+                pairs.forEach(pair => {
+                    const [key, value] = pair.split(': ');
+                    if (key && value) {
+                        recordData[key.trim()] = value.trim();
+                    }
+                });
+            }
+            
+            let formHtml = '';
+            
+            model.fields.forEach((field, index) => {
+                const fieldId = `data-field-${index}`;
+                const fieldValue = recordData[field.name] || field.defaultValue || '';
+                
+                formHtml += `<div class="data-field-group">
+                    <label for="${fieldId}">
+                        ${field.name}
+                        ${field.required ? '<span class="required-mark">*</span>' : ''}
+                    </label>`;
+                
+                // 根据字段类型生成不同的输入控件
+                switch (field.type) {
+                    case '日期':
+                        formHtml += `<input type="date" class="form-control" id="${fieldId}" 
+                            data-field-name="${field.name}" ${field.required ? 'required' : ''} value="${fieldValue}">`;
+                        break;
+                    case '日期时间':
+                        formHtml += `<input type="datetime-local" class="form-control" id="${fieldId}" 
+                            data-field-name="${field.name}" ${field.required ? 'required' : ''}>`;
+                        break;
+                    case '布尔':
+                        formHtml += `<select class="form-control" id="${fieldId}" 
+                            data-field-name="${field.name}" ${field.required ? 'required' : ''}>
+                            <option value="true" ${fieldValue === 'true' ? 'selected' : ''}>是</option>
+                            <option value="false" ${fieldValue === 'false' ? 'selected' : ''}>否</option>
+                        </select>`;
+                        break;
+                    case '文本':
+                        formHtml += `<textarea class="form-control" id="${fieldId}" rows="3" 
+                            data-field-name="${field.name}" ${field.required ? 'required' : ''}>${fieldValue}</textarea>`;
+                        break;
+                    case '数值':
+                    case '整数':
+                        formHtml += `<input type="number" class="form-control" id="${fieldId}" 
+                            data-field-name="${field.name}" ${field.required ? 'required' : ''} 
+                            value="${fieldValue}" ${field.type === '整数' ? 'step="1"' : ''}>`;
+                        break;
+                    default: // 字符串
+                        formHtml += `<input type="text" class="form-control" id="${fieldId}" 
+                            data-field-name="${field.name}" ${field.required ? 'required' : ''} 
+                            value="${fieldValue}" ${field.length ? `maxlength="${field.length}"` : ''}>`;
+                }
+                
+                // 添加字段描述
+                if (field.description) {
+                    formHtml += `<small style="color: #7f8c8d; font-size: 0.8rem; margin-top: 3px;">${field.description}</small>`;
+                }
+                
+                formHtml += `</div>`;
+            });
+            
+            container.innerHTML = formHtml;
+        }
+        
+        // 保存数据编辑
+        function saveDataEdit() {
+            const recordId = document.getElementById('data-edit-id').value;
+            const modelId = parseInt(document.getElementById('data-edit-model-id').value);
+            
+            const model = appData.models.find(m => m.id === modelId);
+            if (!model) return;
+            
+            // 收集表单数据
+            const fieldInputs = document.querySelectorAll('#data-edit-fields-container [data-field-name]');
+            const fieldData = {};
+            let isValid = true;
+            
+            fieldInputs.forEach(input => {
+                const fieldName = input.getAttribute('data-field-name');
+                const field = model.fields.find(f => f.name === fieldName);
+                
+                let value = input.value.trim();
+                
+                // 验证必填字段
+                if (field && field.required && !value) {
+                    alert(`字段"${fieldName}"不能为空`);
+                    isValid = false;
+                    return;
+                }
+                
+                fieldData[fieldName] = value;
+            });
+            
+            if (!isValid) return;
+            
+            // 构建内容字符串
+            const content = Object.entries(fieldData).map(([key, value]) => `${key}: ${value}`).join(', ');
+            
+            const now = new Date().toLocaleString('zh-CN');
+            
+            if (recordId) {
+                // 编辑现有记录
+                const recordIndex = appData.lifecycleRecords.findIndex(r => r.id === parseInt(recordId));
+                if (recordIndex !== -1) {
+                    appData.lifecycleRecords[recordIndex] = {
+                        ...appData.lifecycleRecords[recordIndex],
+                        content,
+                        updatedAt: now,
+                        history: [
+                            ...appData.lifecycleRecords[recordIndex].history,
+                            { action: '编辑数据', user: '当前用户', date: now }
+                        ]
+                    };
+                    alert('数据已更新');
+                }
+            } else {
+                // 创建新记录
+                const newId = appData.lifecycleRecords.length > 0 ? 
+                    Math.max(...appData.lifecycleRecords.map(r => r.id)) + 1 : 1;
+                
+                appData.lifecycleRecords.push({
+                    id: newId,
+                    modelId,
+                    content,
+                    status: 'draft',
+                    history: [
+                        { action: '创建草稿', user: '当前用户', date: now }
+                    ],
+                    createdAt: now,
+                    updatedAt: now
+                });
+                alert('数据已创建');
+            }
+            
+            closeDataEditModal();
+            renderLifecycleTable();
+            updateStats();
+        }
+        
+        // 关闭数据编辑模态框
+        function closeDataEditModal() {
+            document.getElementById('data-edit-modal').classList.remove('active');
+        }
+        
+        // 删除数据记录
+        function deleteLifecycleRecord(id) {
+            const record = appData.lifecycleRecords.find(r => r.id === id);
+            if (!record) return;
+            
+            // 只能删除草稿或已归档的数据
+            if (record.status !== 'draft' && record.status !== 'archived') {
+                alert('只能删除草稿或已归档的数据');
+                return;
+            }
+            
+            if (confirm('确定要删除这条数据吗？此操作不可恢复。')) {
+                appData.lifecycleRecords = appData.lifecycleRecords.filter(r => r.id !== id);
+                renderLifecycleTable();
+                updateStats();
+                alert('数据已删除');
+            }
+        }
+        
+        // ==================== 数据集成标签页切换 ====================
+        
+        // 初始化数据集成标签页
+        function initIntegrationTabs() {
+            const tabs = document.querySelectorAll('#integration-tabs .tab');
+            
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    // 移除所有活动状态
+                    tabs.forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                    
+                    // 添加当前活动状态
+                    this.classList.add('active');
+                    const tabName = this.getAttribute('data-tab');
+                    const targetContent = document.getElementById(`tab-${tabName}`);
+                    if (targetContent) {
+                        targetContent.classList.add('active');
+                    }
+                    
+                    // 初始化对应的数据
+                    if (tabName === 'receive') {
+                        initReceiveIntegration();
+                    } else if (tabName === 'distribute') {
+                        initDistributeIntegration();
+                    }
+                });
+            });
+        }
+        
+        // ==================== 重写生命周期表格渲染函数 ====================
+        
+        // 重写渲染数据生命周期表格（添加编辑和删除按钮）
+        const originalRenderLifecycleTable = renderLifecycleTable;
+        renderLifecycleTable = function() {
+            const tableBody = document.getElementById('lifecycle-table');
+            if (!tableBody) return;
+            
+            const searchInput = document.getElementById('lifecycle-search');
+            const statusFilter = document.getElementById('lifecycle-status-filter');
+            const modelFilter = document.getElementById('lifecycle-model-filter');
+            
+            const searchTerm = searchInput ? searchInput.value.toLowerCase() : '';
+            const statusValue = statusFilter ? statusFilter.value : '';
+            const modelValue = modelFilter ? modelFilter.value : '';
+            
+            let filteredRecords = [...appData.lifecycleRecords];
+            
+            // 应用搜索过滤
+            if (searchTerm) {
+                filteredRecords = filteredRecords.filter(record => 
+                    record.content.toLowerCase().includes(searchTerm)
+                );
+            }
+            
+            // 应用状态过滤
+            if (statusValue) {
+                filteredRecords = filteredRecords.filter(record => record.status === statusValue);
+            }
+            
+            // 应用模型过滤
+            if (modelValue) {
+                filteredRecords = filteredRecords.filter(record => record.modelId === parseInt(modelValue));
+            }
+            
+            if (filteredRecords.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="text-center">
+                            <div class="empty-state">
+                                <i class="icon icon-lifecycle"></i>
+                                <p>暂无数据记录</p>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            tableBody.innerHTML = filteredRecords.map(record => {
+                const model = appData.models.find(m => m.id === record.modelId);
+                
+                // 生成操作按钮
+                let actionButtons = `
+                    <button class="btn btn-primary btn-sm" onclick="viewLifecycleDetail(${record.id})" title="查看详情">
+                        <i class="icon icon-view"></i>
+                    </button>
+                `;
+                
+                // 根据状态添加不同的操作按钮
+                if (record.status === 'draft') {
+                    actionButtons += `
+                        <button class="btn btn-warning btn-sm" onclick="openEditDataModal(${record.id})" title="编辑">
+                            <i class="icon icon-edit"></i>
+                        </button>
+                        <button class="btn btn-warning btn-sm" onclick="submitForApproval(${record.id})" title="提交审批">
+                            <i class="icon icon-sync"></i>
+                        </button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteLifecycleRecord(${record.id})" title="删除">
+                            <i class="icon icon-delete"></i>
+                        </button>
+                    `;
+                } else if (record.status === 'pending') {
+                    actionButtons += `
+                        <button class="btn btn-success btn-sm" onclick="approveRecord(${record.id})" title="审批通过">
+                            <i class="icon icon-save"></i>
+                        </button>
+                        <button class="btn btn-danger btn-sm" onclick="rejectRecord(${record.id})" title="审批拒绝">
+                            <i class="icon icon-delete"></i>
+                        </button>
+                    `;
+                } else if (record.status === 'published') {
+                    actionButtons += `
+                        <button class="btn btn-secondary btn-sm" onclick="archiveRecord(${record.id})" title="归档">
+                            <i class="icon icon-settings"></i>
+                        </button>
+                    `;
+                } else if (record.status === 'archived') {
+                    actionButtons += `
+                        <button class="btn btn-danger btn-sm" onclick="deleteLifecycleRecord(${record.id})" title="删除">
+                            <i class="icon icon-delete"></i>
+                        </button>
+                    `;
+                }
+                
+                return `
+                    <tr>
+                        <td>${record.id}</td>
+                        <td>${model ? model.name : '未知模型'}</td>
+                        <td>${record.content.length > 50 ? record.content.substring(0, 50) + '...' : record.content}</td>
+                        <td><span class="status ${getStatusClass(record.status)}">${getStatusText(record.status)}</span></td>
+                        <td>${record.createdAt}</td>
+                        <td>${record.updatedAt}</td>
+                        <td>
+                            <div class="action-buttons">
+                                ${actionButtons}
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        };
+        
+        // ==================== 重写初始化函数 ====================
+        
+        const originalInitializeApp = initializeApp;
+        initializeApp = function() {
+            // 初始化导航
+            initNavigation();
+            
+            // 初始化统计数据
+            updateStats();
+            
+            // 初始化数据模型管理
+            initModelManagement();
+            
+            // 初始化数据集成标签页
+            initIntegrationTabs();
+            
+            // 初始化接收接口（默认显示）
+            initReceiveIntegration();
+            
+            // 初始化数据生命周期管理
+            initLifecycle();
+            initEnhancedLifecycle();
+            
+            // 初始化用户权限管理
+            initUserPermission();
+            
+            // 初始化模态框
+            initModals();
+            
+            // 填充所有下拉框
+            populateSelectOptions();
+            populateLifecycleCreateModelSelect();
+        };
+        
         // 初始化模态框
         function initModals() {
             // 关闭模态框按钮
-            document.getElementById('close-model-modal').addEventListener('click', closeModelModal);
-            document.getElementById('close-sync-task-modal').addEventListener('click', closeSyncTaskModal);
-            document.getElementById('close-data-source-modal').addEventListener('click', closeDataSourceModal);
-            document.getElementById('close-lifecycle-detail-modal').addEventListener('click', closeLifecycleDetailModal);
-            document.getElementById('close-user-modal').addEventListener('click', closeUserModal);
-            document.getElementById('close-role-modal').addEventListener('click', closeRoleModal);
+            const closeButtons = [
+                { id: 'close-model-modal', handler: closeModelModal },
+                { id: 'close-sync-task-modal', handler: closeSyncTaskModal },
+                { id: 'close-data-source-modal', handler: closeDataSourceModal },
+                { id: 'close-lifecycle-detail-modal', handler: closeLifecycleDetailModal },
+                { id: 'close-user-modal', handler: closeUserModal },
+                { id: 'close-role-modal', handler: closeRoleModal },
+                { id: 'close-data-edit-modal', handler: closeDataEditModal },
+                { id: 'close-receive-task-modal', handler: closeReceiveTaskModal },
+                { id: 'close-receive-source-modal', handler: closeReceiveSourceModal },
+                { id: 'close-distribute-task-modal', handler: closeDistributeTaskModal },
+                { id: 'close-distribute-target-modal', handler: closeDistributeTargetModal }
+            ];
+            
+            closeButtons.forEach(item => {
+                const btn = document.getElementById(item.id);
+                if (btn) {
+                    btn.addEventListener('click', item.handler);
+                }
+            });
             
             // 点击模态框外部关闭
             document.querySelectorAll('.modal').forEach(modal => {
